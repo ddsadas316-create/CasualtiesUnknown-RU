@@ -2053,7 +2053,6 @@
           dirty = true;
         }
       });
-      if (dirty) saveVotes();
       if (statusPill) statusPill.textContent = "онлайн · 1 голос с IP";
       cards.forEach((card) => {
         const pid = card.dataset.pollId;
@@ -2061,6 +2060,10 @@
         const yes = Number(c.yes) || 0, no = Number(c.no) || 0, total = yes + no;
         const pctYes = total ? Math.round((yes / total) * 100) : 0;
         const pctNo = total ? (100 - pctYes) : 0;
+        if (total === 0 && localVotes[pid]) {
+          delete localVotes[pid];
+          dirty = true;
+        }
         const voted = mine[pid] || localVotes[pid] || "";
 
         const statEl = card.querySelector(".poll-stat");
@@ -2089,6 +2092,7 @@
           btn.disabled = !!voted || !!busy[pid];
         });
       });
+      if (dirty) saveVotes();
     }
 
     function setOffline(reason) {
