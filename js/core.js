@@ -290,7 +290,16 @@
       return cx > r.left - nearPadX && cx < r.right + nearPadX && d.top < r.bottom + nearPadY && d.bottom > r.top;
     };
 
+    function stopWindowDrag() {
+      ["pointermove", "pointerup", "pointercancel", "mouseup"].forEach((t) => {
+        window.removeEventListener(t, onWinEvent, true);
+      });
+      window.removeEventListener("blur", onWinBlur);
+    }
+
     function reset() {
+      stopWindowDrag();
+      try { if (pid != null) disc.releasePointerCapture(pid); } catch (er) {}
       phase = "idle";
       dx = 0; dy = 0; pid = null;
       disc.classList.remove("drag", "back", "in");
@@ -303,6 +312,9 @@
 
     function insert() {
       if (phase === "in" || phase === "done") return;
+      stopWindowDrag();
+      try { if (pid != null) disc.releasePointerCapture(pid); } catch (er) {}
+      pid = null;
       phase = "in";
       disc.classList.remove("back", "drag");
       disc.classList.add("in");
@@ -340,27 +352,12 @@
       });
     }
 
-    disc.addEventListener("pointerdown", (e) => {
-      if (phase !== "idle" || (e.pointerType === "mouse" && e.button !== 0)) return;
-      e.preventDefault();
-      if (onStart) onStart();
-      phase = "drag";
-      pid = e.pointerId;
-      try { disc.setPointerCapture(pid); } catch (er) {}
-      disc.classList.remove("back");
-      disc.classList.add("drag");
-      sx = e.clientX - dx;
-      sy = e.clientY - dy;
-    });
-    disc.addEventListener("pointermove", (e) => {
-      if (phase !== "drag" || e.pointerId !== pid) return;
-      dx = e.clientX - sx;
-      dy = e.clientY - sy;
-      place();
-      drive.classList.toggle("near", isNear());
-    });
-    const drop = (e, ok) => {
-      if (phase !== "drag" || e.pointerId !== pid) return;
+    function finishDrop(ok) {
+      if (phase !== "drag") return;
+      const prevPid = pid;
+      pid = null;
+      stopWindowDrag();
+      try { if (prevPid != null) disc.releasePointerCapture(prevPid); } catch (er) {}
       disc.classList.remove("drag");
       drive.classList.remove("near");
       if (ok && isNear()) return insert();
@@ -370,9 +367,46 @@
       dx = 0; dy = 0;
       place();
       if (ok && onMiss) onMiss(moved);
-    };
-    disc.addEventListener("pointerup", (e) => drop(e, true));
-    disc.addEventListener("pointercancel", (e) => drop(e, false));
+    }
+
+    function onWinBlur() {
+      finishDrop(false);
+    }
+
+    function onWinEvent(e) {
+      if (phase !== "drag") return;
+      if (e.type === "mouseup") return finishDrop(true);
+      if (e.pointerId !== pid) return;
+      if (e.type === "pointercancel") return finishDrop(false);
+      if (e.type === "pointerup") return finishDrop(true);
+      if (e.type === "pointermove") {
+        if (e.pointerType === "mouse" && e.buttons === 0) return finishDrop(true);
+        dx = e.clientX - sx;
+        dy = e.clientY - sy;
+        place();
+        drive.classList.toggle("near", isNear());
+      }
+    }
+
+    disc.addEventListener("dragstart", (e) => e.preventDefault());
+    disc.addEventListener("pointerdown", (e) => {
+      if (phase === "in" || phase === "done") return;
+      if (e.pointerType === "mouse" && e.button !== 0) return;
+      if (phase === "drag") finishDrop(false);
+      e.preventDefault();
+      if (onStart) onStart();
+      phase = "drag";
+      pid = e.pointerId;
+      try { disc.setPointerCapture(pid); } catch (er) {}
+      disc.classList.remove("back");
+      disc.classList.add("drag");
+      sx = e.clientX - dx;
+      sy = e.clientY - dy;
+      ["pointermove", "pointerup", "pointercancel", "mouseup"].forEach((t) => {
+        window.addEventListener(t, onWinEvent, true);
+      });
+      window.addEventListener("blur", onWinBlur);
+    });
     disc.addEventListener("keydown", (e) => {
       if (phase === "idle" && (e.key === "Enter" || e.key === " ")) {
         e.preventDefault();
@@ -383,6 +417,7 @@
     return {
       insert,
       reset,
+      cleanup: stopWindowDrag,
       getPhase: () => phase
     };
   }

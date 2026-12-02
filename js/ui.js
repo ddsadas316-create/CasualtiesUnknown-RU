@@ -401,6 +401,7 @@
     function leave() {
       if (gone) return;
       gone = true;
+      if (drag) drag.cleanup();
       document.removeEventListener("keydown", key, true);
       document.body.classList.remove("booting");
       if (onDone) setTimeout(onDone, calm() ? 0 : 350);
