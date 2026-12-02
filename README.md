@@ -5,6 +5,8 @@
 
 Полный неофициальный перевод Casualties: Unknown и демо-версии на русский язык.
 
+**Сайт перевода (CU.ARC):** [ddsadas316-create.github.io/CasualtiesUnknown-RU](https://ddsadas316-create.github.io/CasualtiesUnknown-RU/) - мёртвые и нереализованные идеи, опросник и ответы на частые вопросы.
+
 ## Что переведено
 
 Всё, что есть в файле локализации игры:
