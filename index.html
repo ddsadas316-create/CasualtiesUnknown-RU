@@ -1,0 +1,2957 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <title>CU.ARC — архив перевода Casualties: Unknown</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Comic+Neue:wght@400;700&family=PT+Sans:wght@400;700&display=swap">
+  <style>
+    /* =========================================================================
+       Базовые переменные и 4 темы (светлая, цветная, космос, тёмная классика)
+       Шрифт меняется одной строкой в --font.
+       ========================================================================= */
+    :root {
+      color-scheme: light;
+      box-sizing: border-box;
+      padding-top: env(safe-area-inset-top, 0px);
+      padding-bottom: env(safe-area-inset-bottom, 0px);
+
+      --bg: #f4dde2;
+      --surface: #faeaee;
+      --field: #fdf3f5;
+      --ink: #3b2830;
+      --muted: #86636c;
+      --line: #e5c0c8;
+      --pink: #efbccb;
+      --accent: #b5436a;
+      --accent-ink: #ffffff;
+      --chip-on: #f6c4d2;
+      --chip-on-line: #c25478;
+      --warn: #a3392f;
+      --font: "PT Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      --mono: ui-monospace, "Cascadia Mono", Consolas, monospace;
+      --r: 12px;
+      --scrim: rgba(59, 40, 48, .5);
+
+      /* цвета больших версий в журнале изменений */
+      --major-a: #d98a00;
+      --major-b: #b5436a;
+      --major-c: #f0b429;
+      --major-glow: rgba(181, 67, 106, .35);
+      --cosmo-a: #3f33a8;
+      --cosmo-b: #7a5cff;
+      --cosmo-c: #1d86b8;
+      --cosmo-glow: rgba(122, 92, 255, .35);
+
+      /* экран загрузки и дискета */
+      --disk: #c25478;
+      --disk-edge: #93385a;
+      --disk-metal: #ddd6d8;
+      --disk-metal-edge: #a8999e;
+      --disk-label: #fdf3f5;
+      --disk-ink: #3b2830;
+      --drive: #faeaee;
+      --drive-edge: #dcb1bb;
+      --slot: #3b2830;
+      --led-off: #e5c0c8;
+      --led-on: #e0477a;
+      --boot-glow: rgba(194, 84, 120, 0);
+
+      /* полосы прокрутки */
+      --sb: rgba(181, 67, 106, .38);
+      --sb-h: rgba(181, 67, 106, .62);
+    }
+
+    :root[data-font="comic"] {
+      --font: "Comic Sans MS", "Comic Neue", "Chalkboard SE", "Comic Sans", cursive;
+    }
+    :root[data-calm="1"] *, :root[data-calm="1"] *::before, :root[data-calm="1"] *::after {
+      animation: none !important;
+      transition: none !important;
+    }
+
+    :root[data-skin="light"] {
+      color-scheme: light;
+    }
+
+    /* Цветная тема: тёплый светлый фон, у каждого раздела свой пастельный тон */
+    :root[data-skin="color"] {
+      color-scheme: light;
+      --bg: #faf7f4;
+      --surface: #ffffff;
+      --field: #fdfbf9;
+      --ink: #2e2a31;
+      --muted: #766f79;
+      --line: #e7e0e4;
+      --pink: #f6d6e0;
+      --accent: #b5436a;
+      --accent-ink: #ffffff;
+      --chip-on: #f6d6e0;
+      --chip-on-line: #cf7e9a;
+      --scrim: rgba(46, 42, 49, .45);
+      --disk: #cf7e9a;
+      --disk-edge: #a85472;
+      --disk-label: #ffffff;
+      --drive: #ffffff;
+      --drive-edge: #dcd2d7;
+      --slot: #2e2a31;
+      --led-off: #e7e0e4;
+      --led-on: #b5436a;
+    }
+    :root[data-skin="color"] [data-tone="ideas"]  { --tone: #5f49a6; --tint: #ece6fb; --tline: #a08ddb; }
+    :root[data-skin="color"] [data-tone="polls"]  { --tone: #2f7d6c; --tint: #dcf2ec; --tline: #6fb8a6; }
+    :root[data-skin="color"] [data-tone="faq"]    { --tone: #3a6aa3; --tint: #e0ecf9; --tline: #7ea6d6; }
+    :root[data-skin="color"] [data-tone="note"]   { --tone: #a2562a; --tint: #fde6d6; --tline: #e09c74; }
+    :root[data-skin="color"] [data-tone="status"] { --tone: #4c7535; --tint: #e4f1da; --tline: #94ba79; }
+    :root[data-skin="color"] [data-tone] {
+      --chip-on: var(--tint);
+      --chip-on-line: var(--tline);
+    }
+    :root[data-skin="color"] .card[data-tone] {
+      border-color: color-mix(in srgb, var(--tline) 50%, #ffffff);
+    }
+    :root[data-skin="color"] .card[data-tone] h2,
+    :root[data-skin="color"] .card[data-tone] h3 {
+      color: var(--tone);
+    }
+    :root[data-skin="color"] .pill[data-tone] {
+      background: var(--tint);
+      border-color: var(--tline);
+      color: var(--tone);
+    }
+
+    /* Тёмная классика */
+    :root[data-skin="dark"] {
+      color-scheme: dark;
+      --bg: #241a1e;
+      --surface: #302329;
+      --field: #281d22;
+      --ink: #f5e6ea;
+      --muted: #bc9ea6;
+      --line: #4b3840;
+      --pink: #5e3a48;
+      --accent: #f08bab;
+      --accent-ink: #241a1e;
+      --chip-on: #56293b;
+      --chip-on-line: #f08bab;
+      --warn: #ff9a8c;
+      --scrim: rgba(10, 6, 8, .65);
+      --major-a: #ffd23f;
+      --major-b: #f08bab;
+      --major-c: #fff2a8;
+      --major-glow: rgba(255, 205, 60, .48);
+      --cosmo-a: #ffffff;
+      --cosmo-b: #d4c9ff;
+      --cosmo-c: #8fd3ff;
+      --cosmo-glow: rgba(165, 145, 255, .6);
+      --disk: #b84a70;
+      --disk-edge: #7d2f4b;
+      --disk-metal: #bfb3b7;
+      --disk-metal-edge: #7d7074;
+      --disk-label: #f5e6ea;
+      --disk-ink: #241a1e;
+      --drive: #302329;
+      --drive-edge: #4b3840;
+      --slot: #0e090b;
+      --led-off: #4b3840;
+      --led-on: #f08bab;
+      --boot-glow: rgba(240, 139, 171, .3);
+      --sb: rgba(240, 139, 171, .34);
+      --sb-h: rgba(240, 139, 171, .6);
+    }
+
+    /* Космос */
+    :root[data-skin="space"] {
+      color-scheme: dark;
+      --bg: #0b0918;
+      --surface: rgba(30, 24, 62, .58);
+      --field: rgba(9, 7, 22, .74);
+      --ink: #eee9ff;
+      --muted: #b0a9d4;
+      --line: rgba(165, 150, 255, .24);
+      --pink: rgba(140, 125, 255, .3);
+      --accent: #a99bff;
+      --accent-ink: #0e0b1f;
+      --chip-on: rgba(130, 112, 255, .28);
+      --chip-on-line: #b3a6ff;
+      --warn: #ff9a8c;
+      --scrim: rgba(5, 3, 12, .72);
+      --major-a: #ffd23f;
+      --major-b: #ffa31a;
+      --major-c: #fff2a8;
+      --major-glow: rgba(255, 205, 60, .55);
+      --cosmo-a: #ffffff;
+      --cosmo-b: #d4c9ff;
+      --cosmo-c: #8fd3ff;
+      --cosmo-glow: rgba(165, 145, 255, .6);
+      --disk: #5d4fc4;
+      --disk-edge: #3d3291;
+      --disk-metal: #c9c4e0;
+      --disk-metal-edge: #8a83ad;
+      --disk-label: #eee9ff;
+      --disk-ink: #1a1436;
+      --drive: rgba(30, 24, 62, .9);
+      --drive-edge: rgba(165, 150, 255, .4);
+      --slot: #030209;
+      --led-off: #2d2752;
+      --led-on: #8fd3ff;
+      --boot-glow: rgba(165, 145, 255, .55);
+      --sb: rgba(169, 155, 255, .34);
+      --sb-h: rgba(169, 155, 255, .6);
+    }
+    :root[data-skin="space"] body::before,
+    :root[data-skin="space"] body::after {
+      content: "";
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      pointer-events: none;
+    }
+    :root[data-skin="space"] body::before {
+      background:
+        radial-gradient(1px 1px at 23px 41px, #fff, transparent),
+        radial-gradient(1px 1px at 141px 97px, rgba(255,255,255,.7), transparent),
+        radial-gradient(1.5px 1.5px at 211px 183px, #d6f2ff, transparent),
+        radial-gradient(1px 1px at 77px 219px, rgba(255,255,255,.6), transparent),
+        radial-gradient(1px 1px at 251px 33px, rgba(255,220,230,.8), transparent),
+        radial-gradient(1px 1px at 61px 131px, rgba(255,255,255,.5), transparent),
+        radial-gradient(1.5px 1.5px at 307px 251px, #fff, transparent),
+        radial-gradient(60% 45% at 85% 5%, rgba(245, 169, 184, .10), transparent 70%),
+        radial-gradient(55% 45% at 5% 95%, rgba(91, 206, 250, .08), transparent 70%);
+      background-size: 280px 280px, 280px 280px, 280px 280px, 280px 280px, 280px 280px, 370px 370px, 370px 370px, 100% 100%, 100% 100%;
+    }
+    :root[data-skin="space"] body::after {
+      background:
+        radial-gradient(1.5px 1.5px at 113px 61px, #fff, transparent),
+        radial-gradient(1.5px 1.5px at 389px 277px, #ffe3ea, transparent),
+        radial-gradient(1.5px 1.5px at 251px 401px, #d6f2ff, transparent);
+      background-size: 460px 460px;
+      opacity: .35;
+    }
+    @media (prefers-reduced-motion: no-preference) {
+      :root[data-skin="space"] body::after { animation: twinkle 4.5s ease-in-out infinite alternate; }
+    }
+    @keyframes twinkle { to { opacity: 1; } }
+
+    * { box-sizing: border-box; scrollbar-width: thin; scrollbar-color: var(--sb) transparent; }
+    ::-webkit-scrollbar { width: 10px; height: 10px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: var(--sb); border-radius: 999px; border: 2px solid transparent; background-clip: padding-box; }
+    ::-webkit-scrollbar-thumb:hover { background-color: var(--sb-h); }
+
+    html { scroll-padding-top: env(safe-area-inset-top, 0px); }
+    body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: var(--font);
+      font-size: 16px;
+      line-height: 1.55;
+    }
+    [hidden] { display: none !important; }
+    a { color: var(--accent); }
+    :focus-visible { outline: 3px solid var(--chip-on-line); outline-offset: 2px; }
+
+    /* =========================================================================
+       Макет страницы и шапка
+       ========================================================================= */
+    .wrap {
+      max-width: 920px;
+      margin: 0 auto;
+      padding: 20px 16px 48px;
+    }
+    header .top {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+    .brand-icon {
+      flex: 0 0 auto;
+      width: 38px;
+      height: 38px;
+      padding: 2px;
+      border-radius: 10px;
+      border: 1.5px solid var(--line);
+      background: var(--surface);
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+    }
+    .brand-icon:hover { border-color: var(--chip-on-line); }
+    .brand-icon svg { width: 100%; height: 100%; display: block; }
+    header h1 {
+      font-size: clamp(1.35rem, 3.6vw, 1.85rem);
+      margin: 0;
+      line-height: 1.15;
+      text-wrap: balance;
+    }
+    header h1 .tag { color: var(--accent); }
+    header .lead {
+      margin: .5rem 0 0;
+      color: var(--muted);
+      max-width: 66ch;
+    }
+    .head-actions {
+      margin-left: auto;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .mini {
+      font: inherit;
+      font-size: .86rem;
+      border: 1px solid var(--line);
+      background: transparent;
+      color: var(--ink);
+      border-radius: 999px;
+      padding: 3px 11px;
+      cursor: pointer;
+    }
+    .mini:hover:not(:disabled) { border-color: var(--chip-on-line); }
+    .mini[aria-pressed="true"] { background: var(--chip-on); border-color: var(--chip-on-line); font-weight: 700; }
+    .mini:disabled { opacity: .5; cursor: not-allowed; }
+
+    .ver {
+      font: inherit;
+      font-size: .85rem;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      cursor: pointer;
+      color: var(--accent);
+      background: transparent;
+      border: 1.5px solid var(--accent);
+      border-radius: 999px;
+      padding: 2px 10px;
+    }
+    .ver[aria-expanded="true"] {
+      background: var(--accent);
+      color: var(--accent-ink);
+    }
+
+    /* =========================================================================
+       Журнал изменений (1.0 / 2.0 — крупные версии, 1.1 / 1.2 — обычные)
+       ========================================================================= */
+    .log { margin-top: 12px; max-width: 74ch; }
+    .log summary { cursor: pointer; font-weight: 700; color: var(--muted); }
+    .log .entries {
+      display: grid;
+      gap: 16px;
+      margin-top: 10px;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--r);
+      padding: 16px;
+    }
+    .log h3 {
+      font-size: 1.02rem;
+      margin: 0;
+      display: flex;
+      gap: 4px 10px;
+      align-items: baseline;
+      flex-wrap: wrap;
+    }
+    .log h3 .v {
+      color: var(--accent);
+      font-variant-numeric: tabular-nums;
+      flex: 0 0 auto;
+    }
+    /* Крупное обновление: 1.0 / 2.0 */
+    .log h3.major-h { font-size: 1.18rem; }
+    .log h3 .v.major {
+      font-size: 1.95rem;
+      line-height: 1.1;
+      padding: 0 .08em;
+      background-image: linear-gradient(110deg, var(--major-a) 0%, var(--major-b) 45%, var(--major-c) 75%, var(--major-a) 100%);
+      background-size: 220% 100%;
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      -webkit-text-fill-color: transparent;
+      filter: drop-shadow(0 0 6px var(--major-glow));
+    }
+    .log h3 .v.cosmo {
+      font-size: 1.95rem;
+      line-height: 1.1;
+      padding: 0 .08em;
+      background-image: linear-gradient(100deg, var(--cosmo-a) 0%, var(--cosmo-b) 35%, var(--cosmo-c) 60%, var(--cosmo-a) 85%, var(--cosmo-b) 100%);
+      background-size: 200% 100%;
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      -webkit-text-fill-color: transparent;
+      filter: drop-shadow(0 0 6px var(--cosmo-glow));
+    }
+    .log h3 .v.cosmo::before { content: "✦"; font-size: .45em; margin-right: .3em; vertical-align: .5em; }
+    .log .date { font-size: .82rem; font-weight: 400; color: var(--muted); }
+    .log ul { margin: 6px 0 0; padding-left: 1.25em; display: grid; gap: 3px; }
+    .log code, .card code {
+      font-family: var(--mono);
+      font-size: .85em;
+      background: var(--field);
+      border: 1px solid var(--line);
+      border-radius: 5px;
+      padding: 0 4px;
+      overflow-wrap: anywhere;
+    }
+
+    /* =========================================================================
+       Вкладки с плавной полоской
+       ========================================================================= */
+    .tabs {
+      position: relative;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+      margin-top: 18px;
+      border-bottom: 2px solid var(--line);
+    }
+    .tab {
+      font: inherit;
+      font-weight: 700;
+      font-size: 1rem;
+      color: var(--muted);
+      background: transparent;
+      border: 0;
+      padding: 7px 14px 9px;
+      border-radius: 8px 8px 0 0;
+      cursor: pointer;
+    }
+    .tab:hover, .tab[aria-selected="true"] { color: var(--ink); }
+    .tab-ink {
+      position: absolute;
+      left: 0;
+      bottom: -2px;
+      width: 0;
+      height: 3px;
+      border-radius: 3px;
+      background: var(--accent);
+      pointer-events: none;
+    }
+
+    .panel-view {
+      display: grid;
+      gap: 14px;
+      margin-top: 18px;
+    }
+
+    /* =========================================================================
+       Карточки, фильтры, заглушки опросника и FAQ
+       ========================================================================= */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--r);
+      padding: 16px;
+      min-width: 0;
+    }
+    .card h2 { font-size: 1.18rem; margin: 0 0 6px; }
+    .card h3 { font-size: 1.05rem; margin: 0 0 6px; }
+    .card p { margin: 0 0 8px; max-width: 72ch; }
+    .card p:last-child { margin-bottom: 0; }
+    .muted { color: var(--muted); font-size: .92rem; }
+
+    .card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 8px;
+    }
+    .pill {
+      display: inline-block;
+      font-size: .78rem;
+      font-weight: 700;
+      border: 1px solid var(--line);
+      background: var(--field);
+      color: var(--muted);
+      border-radius: 999px;
+      padding: 2px 9px;
+      white-space: nowrap;
+    }
+    .pill.stub {
+      border-style: dashed;
+      color: var(--accent);
+      border-color: var(--chip-on-line);
+    }
+
+    .filters {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .idea-grid {
+      display: grid;
+      gap: 12px;
+    }
+    .compare {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 8px;
+      margin-top: 10px;
+    }
+    .compare > div {
+      background: var(--field);
+      border: 1px solid var(--line);
+      border-radius: 9px;
+      padding: 9px 11px;
+      font-size: .92rem;
+    }
+    .compare small {
+      display: block;
+      font-size: .76rem;
+      color: var(--muted);
+      margin-bottom: 2px;
+      text-transform: uppercase;
+      letter-spacing: .04em;
+    }
+
+    /* Карточки опросника (живое голосование через Yandex Cloud Functions + YDB) */
+    .poll-tools {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .poll-opts {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 12px;
+    }
+    .btn {
+      font: inherit;
+      font-weight: 700;
+      cursor: pointer;
+      border-radius: 10px;
+      padding: 8px 16px;
+      border: 2px solid var(--accent);
+      background: transparent;
+      color: var(--ink);
+      transition: transform .12s ease, opacity .18s ease, background .18s ease, color .18s ease, border-color .18s ease;
+    }
+    .btn:hover:not(:disabled) { transform: translateY(-1px); background: var(--chip-on); }
+    .btn:active:not(:disabled) { transform: translateY(0); }
+    .btn.primary { background: var(--accent); color: var(--accent-ink); }
+    .btn.primary:hover:not(:disabled) { filter: brightness(1.06); background: var(--accent); }
+    .btn:disabled { opacity: .45; cursor: not-allowed; }
+    .btn.chosen, .btn.chosen:disabled {
+      opacity: 1;
+      background: var(--accent);
+      color: var(--accent-ink);
+      border-color: var(--accent);
+      box-shadow: 0 2px 10px rgba(0, 0, 0, .12);
+    }
+    .poll-bar {
+      margin-top: 10px;
+      display: grid;
+      gap: 6px;
+      font-size: .85rem;
+      color: var(--muted);
+    }
+    .poll-meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px;
+      font-variant-numeric: tabular-nums;
+    }
+    .poll-total { opacity: .85; font-size: .8rem; }
+    .bar-track {
+      height: 9px;
+      border-radius: 999px;
+      background: var(--field);
+      border: 1px solid var(--line);
+      overflow: hidden;
+    }
+    .bar-track.has-votes { background: var(--chip-on); }
+    .bar-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--accent);
+      border-radius: 999px;
+      transition: width .45s cubic-bezier(.4, 0, .2, 1);
+    }
+    body.calm .bar-fill,
+    body.calm .btn { transition: none; }
+    @media (prefers-reduced-motion: reduce) {
+      .bar-fill, .btn { transition: none; }
+    }
+
+    /* FAQ-чат с маскотом */
+    .cw {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      grid-template-rows: auto minmax(0, 1fr) auto;
+      height: clamp(440px, 70vh, 640px);
+      border: 1.5px solid var(--line);
+      border-radius: 18px;
+      overflow: hidden;
+      background: var(--field);
+      box-shadow: 0 12px 32px rgba(0, 0, 0, .1);
+    }
+    .cw-head {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 14px;
+      background: var(--surface);
+      border-bottom: 1px solid var(--line);
+    }
+    .cw-who { display: grid; line-height: 1.25; }
+    .cw-who b { font-size: 1.02rem; }
+    .cw-status { font-size: .78rem; color: var(--muted); }
+    .cw-status.busy { color: var(--accent); }
+    .cw-ava {
+      flex: 0 0 auto;
+      display: grid;
+      place-items: center;
+      width: 36px;
+      height: 36px;
+      padding: 4px;
+      border-radius: 50%;
+      background: var(--chip-on);
+      border: 1.5px solid var(--chip-on-line);
+    }
+    .cw-ava svg { width: 100%; height: 100%; display: block; }
+    .cw-ava.big { width: 84px; height: 84px; padding: 10px; }
+    .cw-ava.sm { width: 30px; height: 30px; padding: 3px; }
+    .cw-body {
+      position: relative;
+      min-height: 0;
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      padding: 16px 14px;
+    }
+    .cw-empty {
+      position: absolute;
+      inset: 0;
+      display: grid;
+      place-content: center;
+      justify-items: center;
+      gap: 10px;
+      padding: 16px;
+      text-align: center;
+      color: var(--muted);
+    }
+    .cw-empty p { margin: 0; }
+    .chat-log { display: grid; gap: 14px; }
+    .chat-log:empty, .chat-ask:empty { display: none; }
+    .msg-me {
+      justify-self: end;
+      max-width: min(82%, 34rem);
+      background: var(--chip-on);
+      border: 1.5px solid var(--chip-on-line);
+      border-radius: 16px 16px 4px 16px;
+      padding: 7px 12px;
+      font-weight: 700;
+      overflow-wrap: anywhere;
+    }
+    .msg-bot {
+      justify-self: start;
+      max-width: min(96%, 42rem);
+      min-width: 0;
+      display: grid;
+      grid-template-columns: auto minmax(0, 1fr);
+      gap: 8px;
+      align-items: start;
+    }
+    .msg-col { display: grid; gap: 4px; min-width: 0; }
+    .msg-name { font-size: .78rem; font-weight: 700; letter-spacing: .04em; color: var(--accent); }
+    .msg-think {
+      font: inherit;
+      font-size: .88rem;
+      color: var(--muted);
+      background: transparent;
+      border: 0;
+      padding: 0;
+      text-align: left;
+      justify-self: start;
+      display: inline-flex;
+      gap: 6px;
+      align-items: baseline;
+    }
+    button.msg-think { cursor: pointer; }
+    button.msg-think:hover { color: var(--ink); }
+    .msg-think .chev { display: inline-block; }
+    .msg-think[aria-expanded="true"] .chev { transform: rotate(90deg); }
+    .chat-log .msg-steps {
+      margin: 0;
+      padding-left: 1.5em;
+      font-size: .85rem;
+      color: var(--muted);
+      display: grid;
+      gap: 2px;
+    }
+    .chat-log .msg-text {
+      justify-self: start;
+      margin: 2px 0 0;
+      max-width: 68ch;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 16px 16px 16px 4px;
+      padding: 8px 12px;
+      overflow-wrap: anywhere;
+    }
+    .chat-log .msg-text code {
+      font-family: var(--mono);
+      font-size: .86em;
+      background: var(--field);
+      border: 1px solid var(--line);
+      border-radius: 5px;
+      padding: 0 4px;
+    }
+    .kao {
+      font-family: var(--mono);
+      white-space: nowrap;
+      font-style: normal;
+    }
+    .chat-caret {
+      display: inline-block;
+      width: .45em;
+      height: 1em;
+      margin-left: 1px;
+      vertical-align: -.12em;
+      background: var(--accent);
+    }
+    .cw-foot {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: 10px;
+      padding: 10px 12px 12px;
+      background: var(--surface);
+      border-top: 1px solid var(--line);
+    }
+    .chat-ask {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      max-height: 8.2em;
+      overflow-y: auto;
+      padding: 2px;
+    }
+    .chat-ask.more {
+      -webkit-mask-image: linear-gradient(#000 calc(100% - 22px), transparent);
+      mask-image: linear-gradient(#000 calc(100% - 22px), transparent);
+    }
+    .ask-q {
+      font: inherit;
+      font-size: .9rem;
+      text-align: left;
+      color: var(--ink);
+      background: var(--field);
+      border: 1.5px solid var(--chip-on-line);
+      border-radius: 999px;
+      padding: 4px 12px;
+      cursor: pointer;
+    }
+    .ask-q:hover:not(:disabled) { background: var(--chip-on); }
+    .ask-q:disabled { opacity: .45; cursor: progress; }
+    .cw-input {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+      border: 1.5px solid var(--line);
+      border-radius: 999px;
+      background: var(--field);
+      padding: 5px 5px 5px 16px;
+    }
+    .cw-field {
+      flex: 1 1 auto;
+      min-width: 0;
+      border: 0;
+      background: transparent;
+      color: var(--ink);
+      font: inherit;
+      font-size: .94rem;
+      outline: none;
+    }
+    .cw-field::placeholder { color: var(--muted); }
+    .cw-send {
+      flex: 0 0 auto;
+      width: 32px;
+      height: 32px;
+      border: 0;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      font-weight: 700;
+      background: var(--line);
+      color: var(--muted);
+      cursor: pointer;
+    }
+    .cw-send.on { background: var(--accent); color: var(--accent-ink); }
+
+    body.dizzy .card, body.dizzy .cw { transform: rotate(-2.4deg) translate(-3px, 2px); }
+    body.dizzy .card:nth-child(2n) { transform: rotate(2.8deg) translate(4px, -3px); }
+    body.dizzy .card:nth-child(3n) { transform: rotate(-3.6deg) translate(-4px, -2px); }
+    .cuc-drop {
+      position: fixed;
+      top: -40px;
+      z-index: 90;
+      pointer-events: none;
+      width: 28px;
+      height: 28px;
+    }
+
+    /* Окно настроек и кнопка «Цундере» */
+    .modal {
+      position: fixed;
+      inset: 0;
+      z-index: 65;
+      display: grid;
+      place-items: center;
+      background: var(--scrim);
+      padding: calc(env(safe-area-inset-top, 0px) + 16px) 16px calc(env(safe-area-inset-bottom, 0px) + 16px);
+    }
+    .modal-box {
+      width: 100%;
+      max-width: 29rem;
+      display: grid;
+      gap: 14px;
+      background: var(--surface);
+      color: var(--ink);
+      border: 2px solid var(--line);
+      border-radius: 16px;
+      padding: 18px;
+      box-shadow: 0 18px 44px rgba(0, 0, 0, .28);
+    }
+    .modal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .modal-head h2 { margin: 0; font-size: 1.2rem; }
+    .modal-close {
+      font: inherit;
+      font-size: 1.05rem;
+      line-height: 1;
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+      border: 1px solid var(--line);
+      background: transparent;
+      color: var(--muted);
+      cursor: pointer;
+    }
+    .modal-close:hover { color: var(--ink); border-color: var(--chip-on-line); }
+    .set-group {
+      display: grid;
+      gap: 8px;
+      padding-top: 10px;
+      border-top: 1px dashed var(--line);
+    }
+    .set-group:first-of-type { padding-top: 0; border-top: 0; }
+    .set-label { margin: 0; font-size: .92rem; font-weight: 700; }
+    .set-sub { margin: 0; font-size: .82rem; color: var(--muted); }
+    .tone-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding: 6px 2px;
+      position: relative;
+    }
+    .tone-btn {
+      font: inherit;
+      font-size: .92rem;
+      font-weight: 700;
+      padding: 7px 13px;
+      border-radius: 10px;
+      border: 1.5px solid var(--line);
+      background: var(--field);
+      color: var(--ink);
+      cursor: pointer;
+      position: relative;
+      transition: transform .18s cubic-bezier(.2, 1.4, .4, 1), background-color .18s ease, border-color .18s ease;
+    }
+    .tone-btn:hover { border-color: var(--chip-on-line); }
+    .tone-btn[aria-pressed="true"] {
+      background: var(--chip-on);
+      border-color: var(--chip-on-line);
+    }
+    /* Потресканная и дрожащая кнопка «Цундере» */
+    .tone-btn.tsun {
+      border-style: dashed;
+      border-color: var(--accent);
+      overflow: hidden;
+      z-index: 5;
+    }
+    .tone-btn.tsun::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      opacity: .38;
+      background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 80 32'%3E%3Cpath d='M12 0 L16 9 L11 16 L18 24 M64 32 L59 22 L66 14 L61 6' fill='none' stroke='%23b5436a' stroke-width='1.4'/%3E%3C/svg%3E") center / cover no-repeat;
+    }
+    .tone-btn.tsun.shiver { animation: tsunshake .28s linear infinite; }
+    .tone-btn.tsun[aria-pressed="true"] {
+      background: var(--chip-on);
+      border-style: solid;
+      box-shadow: 0 0 0 2px var(--pink);
+    }
+    .tsun-note {
+      margin: 0;
+      min-height: 1.25em;
+      font-size: .82rem;
+      color: var(--accent);
+      font-style: italic;
+    }
+    .chk {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      font-size: .94rem;
+      cursor: pointer;
+    }
+    .chk input { width: 17px; height: 17px; accent-color: var(--accent); cursor: pointer; }
+
+    footer {
+      margin-top: 28px;
+      padding-top: 14px;
+      border-top: 1px dashed var(--line);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: .88rem;
+      color: var(--muted);
+    }
+    .foot-links { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+
+    /* =========================================================================
+       Экран загрузки с дискетой (перенесён и очищен)
+       ========================================================================= */
+    body.booting { overflow: hidden; }
+    body.booting > main { visibility: hidden; }
+    .boot {
+      position: fixed;
+      inset: 0;
+      z-index: 98;
+      display: flex;
+      flex-direction: column;
+      overflow-y: auto;
+      color: var(--ink);
+      padding: calc(env(safe-area-inset-top, 0px) + 16px) 16px calc(env(safe-area-inset-bottom, 0px) + 16px);
+      -webkit-user-select: none;
+      user-select: none;
+    }
+    .boot.out { opacity: 0; transition: opacity .5s ease; pointer-events: none; }
+    .boot-box { margin: auto; display: grid; justify-items: center; gap: 14px; text-align: center; }
+    .boot-face { position: relative; width: 128px; height: 128px; }
+    .boot-icon {
+      display: block;
+      width: 128px;
+      height: 128px;
+      filter: drop-shadow(0 0 12px var(--boot-glow));
+    }
+    .boot-icon svg { width: 100%; height: 100%; display: block; }
+    .boot-zz {
+      position: absolute;
+      right: -8px;
+      top: 18px;
+      font-weight: 700;
+      font-size: 1.1rem;
+      line-height: 1;
+      color: var(--muted);
+    }
+    .boot-zz.z2 { right: -24px; top: -2px; font-size: 1.45rem; }
+    .boot.awake .boot-zz { display: none; }
+    .boot-title { margin: 0; font-size: 1.4rem; font-weight: 700; text-wrap: balance; }
+    .boot-drive {
+      position: relative;
+      width: 184px;
+      height: 40px;
+      border-radius: 8px;
+      background: var(--drive);
+      border: 2px solid var(--drive-edge);
+    }
+    .boot-slot {
+      position: absolute;
+      left: 22px;
+      right: 40px;
+      bottom: 7px;
+      height: 6px;
+      border-radius: 3px;
+      background: var(--slot);
+    }
+    .boot-led {
+      position: absolute;
+      right: 14px;
+      bottom: 7px;
+      width: 8px;
+      height: 6px;
+      border-radius: 2px;
+      background: var(--led-off);
+    }
+    .boot-drive.near { border-color: var(--accent); box-shadow: 0 0 0 4px var(--pink); }
+    .boot-drive.on .boot-led { background: var(--led-on); box-shadow: 0 0 8px var(--led-on); }
+    .boot-disk {
+      margin-top: 44px;
+      width: 92px;
+      height: 96px;
+      line-height: 0;
+      border-radius: 6px;
+      cursor: grab;
+      touch-action: none;
+    }
+    .boot-disk svg { display: block; width: 92px; height: 96px; overflow: visible; }
+    .boot-disk.drag { cursor: grabbing; filter: drop-shadow(0 12px 14px rgba(0, 0, 0, .28)); }
+    .boot-disk .dk-body { fill: var(--disk); stroke: var(--disk-edge); stroke-width: 2; }
+    .boot-disk .dk-metal { fill: var(--disk-metal); stroke: var(--disk-metal-edge); stroke-width: 1.5; }
+    .boot-disk .dk-hole { fill: var(--slot); }
+    .boot-disk .dk-label { fill: var(--disk-label); }
+    .boot-disk .dk-text { fill: var(--disk-ink); font-family: var(--font); font-weight: 700; font-size: 16px; letter-spacing: .04em; }
+    .boot-disk .dk-sub { fill: var(--disk-ink); font-family: var(--mono); font-size: 6px; opacity: .75; }
+    .boot-hint { margin: 0; font-size: .92rem; color: var(--muted); }
+    .boot-skip {
+      font: inherit;
+      font-size: .84rem;
+      color: var(--muted);
+      background: transparent;
+      border: 0;
+      text-decoration: underline;
+      text-underline-offset: 3px;
+      cursor: pointer;
+      padding: 4px 8px;
+    }
+    .boot-skip:hover { color: var(--ink); }
+    @media (hover: none) { .boot-esc { display: none; } }
+
+    /* =========================================================================
+       Экран краша и всплывающее уведомление
+       ========================================================================= */
+    .sadpage {
+      position: fixed;
+      inset: 0;
+      z-index: 95;
+      display: grid;
+      place-items: center;
+      background: #000;
+      color: #fff;
+      cursor: default;
+    }
+    .sadpage.out { opacity: 0; transition: opacity .4s ease; }
+    .sad-box { display: grid; justify-items: center; gap: 14px; text-align: center; padding: 16px; }
+    .sad-icon { width: 144px; height: 144px; }
+    .sad-icon svg { width: 100%; height: 100%; display: block; }
+    .sad-codes {
+      margin: 0;
+      white-space: pre;
+      font-family: var(--mono);
+      font-size: 1.05rem;
+      letter-spacing: .12em;
+      line-height: 1.5;
+    }
+    .sad-note { margin: 0; font-family: var(--mono); font-size: .85rem; color: #9a9a9a; }
+    .sad-btn {
+      font: inherit;
+      font-family: var(--mono);
+      font-size: .95rem;
+      letter-spacing: .08em;
+      color: #fff;
+      background: transparent;
+      border: 2px solid #fff;
+      border-radius: 4px;
+      padding: 6px 18px;
+      margin-top: 4px;
+      cursor: pointer;
+    }
+    .sad-btn:hover, .sad-btn:focus-visible { background: #fff; color: #000; outline: none; }
+
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: calc(env(safe-area-inset-bottom, 0px) + 16px);
+      transform: translateX(-50%);
+      z-index: 56;
+      width: max-content;
+      max-width: calc(100vw - 32px);
+      display: grid;
+      gap: 2px;
+      cursor: pointer;
+      background: var(--surface);
+      color: var(--ink);
+      border: 2px solid var(--accent);
+      border-radius: var(--r);
+      padding: 10px 14px;
+      font-weight: 700;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, .2);
+    }
+    .toast small { font-weight: 400; color: var(--muted); justify-self: end; }
+
+    /* =========================================================================
+       Анимации и переходы тем
+       ========================================================================= */
+    ::view-transition-old(root), ::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
+    .vt, .vt * { transition: none !important; }
+
+    @media (prefers-reduced-motion: no-preference) {
+      body, .card, .mini, .btn, .ver, .brand-icon, .cw {
+        transition: background-color .35s ease, border-color .35s ease, color .35s ease, transform .25s ease;
+      }
+      .msg-me, .msg-bot { animation: rise .3s ease both; }
+      .msg-think.live .txt { animation: thinkpulse 1.1s ease-in-out infinite; }
+      .msg-think .chev { transition: transform .2s ease; }
+      .chat-caret { animation: caret 1s steps(1) infinite; }
+      .ask-q { transition: background-color .15s ease, opacity .2s ease; }
+      .cw-send { transition: background-color .2s ease, color .2s ease, transform .15s ease; }
+      .cw-send.go { transform: scale(.85); }
+      .cw-empty .cw-ava.big { animation: diskbob 2.6s ease-in-out infinite; }
+      .cuc-drop { animation: cucfall var(--dur, 2.2s) linear forwards; }
+      .btn:hover:not(:disabled), .mini:hover:not(:disabled) { transform: translateY(-1px); }
+      .btn:active:not(:disabled), .mini:active:not(:disabled) { transform: scale(.97); }
+      .tab { transition: color .25s ease; }
+      .tabs.ready .tab-ink { transition: transform .34s cubic-bezier(.4, 0, .2, 1), width .34s cubic-bezier(.4, 0, .2, 1); }
+      .panel-view.in > * { animation: rise .4s ease both; animation-delay: calc(min(var(--i, 0), 8) * 40ms); }
+      .log[open] .entries > article { animation: rise .38s ease both; }
+      .log h3 .v.major, .log h3 .v.cosmo { animation: starshine 6s linear infinite; }
+      .boot-zz { animation: zfloat 2.4s ease-in-out infinite; }
+      .boot-zz.z2 { animation-delay: 1.2s; }
+      .boot-disk svg { animation: diskbob 2.2s ease-in-out infinite; }
+      .boot-disk.drag svg, .boot-disk.in svg { animation: none; }
+      .boot-disk.back { transition: transform .45s cubic-bezier(.2, 1.3, .4, 1); }
+      .boot.awake .boot-icon { animation: wakehop .55s cubic-bezier(.2, 1.6, .4, 1); }
+      .boot-drive.on .boot-led { animation: ledblink .24s steps(2) 3; }
+      .boot-drive { transition: border-color .2s ease, box-shadow .2s ease; }
+      .sad-box { animation: sadjolt .25s steps(2) 2; }
+      .sad-btn:not([hidden]) { animation: fadein .3s ease; }
+      .toast { animation: toast-in .35s ease-out; }
+    }
+    @keyframes rise { from { opacity: 0; transform: translateY(10px); } }
+    @keyframes fadein { from { opacity: 0; } }
+    @keyframes starshine { to { background-position: -200% 0; } }
+    @keyframes zfloat { 0% { opacity: 0; transform: translate(0, 6px) scale(.8); } 30% { opacity: 1; } 100% { opacity: 0; transform: translate(10px, -16px) scale(1.15); } }
+    @keyframes diskbob { 50% { transform: translateY(-4px); } }
+    @keyframes wakehop { 40% { transform: translateY(-10px) scale(1.05); } }
+    @keyframes ledblink { 50% { opacity: .3; } }
+    @keyframes sadjolt { 50% { transform: translate(3px, -2px); } }
+    @keyframes toast-in { from { opacity: 0; transform: translate(-50%, 12px); } to { opacity: 1; transform: translate(-50%, 0); } }
+    @keyframes thinkpulse { 50% { opacity: .4; } }
+    @keyframes caret { 50% { opacity: 0; } }
+    @keyframes cucfall { to { transform: translateY(112vh) rotate(var(--rot, 240deg)); opacity: .85; } }
+    @keyframes tsunshake {
+      0%, 100% { transform: translate(0, 0) rotate(0deg); }
+      25% { transform: translate(-1.5px, .8px) rotate(-1.4deg); }
+      50% { transform: translate(1.5px, -.8px) rotate(1.4deg); }
+      75% { transform: translate(-1px, -.6px) rotate(-.8deg); }
+    }
+  </style>
+</head>
+<body>
+
+<!-- Экран загрузки с дискетой -->
+<div class="boot" id="boot" role="dialog" aria-modal="true" aria-labelledby="bootTitle" aria-describedby="bootHint">
+  <div class="boot-box">
+    <div class="boot-face">
+      <div class="boot-icon" id="bootIcon" aria-hidden="true"></div>
+      <span class="boot-zz" aria-hidden="true">z</span>
+      <span class="boot-zz z2" aria-hidden="true">z</span>
+    </div>
+    <p class="boot-title" id="bootTitle">Вставь дискету</p>
+    <div class="boot-drive" id="bootDrive" aria-hidden="true">
+      <span class="boot-slot"></span>
+      <span class="boot-led"></span>
+    </div>
+    <div class="boot-disk" id="bootDisk" tabindex="0" role="button" aria-label="Дискета CU RU">
+      <svg viewBox="0 0 92 96" aria-hidden="true">
+        <path class="dk-body" d="M5 1H79L91 13V91Q91 95 87 95H5Q1 95 1 91V5Q1 1 5 1Z"/>
+        <rect class="dk-metal" x="22" y="1" width="46" height="30" rx="2"/>
+        <rect class="dk-hole" x="51" y="6" width="10" height="20" rx="1.5"/>
+        <rect class="dk-label" x="11" y="42" width="70" height="47" rx="3"/>
+        <text class="dk-text" x="46" y="62" text-anchor="middle">CU RU</text>
+        <text class="dk-sub" x="46" y="78" text-anchor="middle">CU.ARC · 1,44 МБ</text>
+        <rect class="dk-hole" x="5" y="86" width="4" height="5" rx="1"/>
+      </svg>
+    </div>
+    <p class="boot-hint" id="bootHint">Перетащи дискету в дисковод<span class="boot-esc"> · Esc — пропустить</span></p>
+    <button class="boot-skip" id="bootSkip" type="button">Пропустить загрузку</button>
+  </div>
+</div>
+
+<!-- Тема и настройки применяются до первой отрисовки -->
+<script>
+(function () {
+  var r = document.documentElement, th = "system", skipBoot = false;
+  try {
+    var s = JSON.parse(localStorage.getItem("cu-ru-archive-v1") || "null");
+    if (s) {
+      if (s.theme === "light" || s.theme === "color" || s.theme === "space" || s.theme === "dark") th = s.theme;
+      if (s.font === "comic") r.dataset.font = "comic";
+      if (s.calm) r.dataset.calm = "1";
+      if (s.skipBoot) skipBoot = true;
+    }
+  } catch (e) {}
+  if (th === "system") {
+    th = (window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches) ? "space" : "light";
+  }
+  r.dataset.skin = th;
+  if (skipBoot) {
+    var b0 = document.getElementById("boot");
+    if (b0) b0.remove();
+    return;
+  }
+  document.body.classList.add("booting");
+  setTimeout(function () {
+    if (window.__cuBoot) return;
+    var b = document.getElementById("boot");
+    if (b) b.remove();
+    document.body.classList.remove("booting");
+  }, 4000);
+})();
+</script>
+
+<main class="wrap">
+  <header>
+    <div class="top">
+      <div class="brand">
+        <button class="brand-icon" id="brandIcon" type="button" aria-label="Маскот страницы" title="Архив CU RU"></button>
+        <h1>CU<span class="tag">.ARC</span></h1>
+      </div>
+      <button class="ver" id="ver" type="button" aria-controls="log" aria-expanded="false" title="Журнал изменений">v1.0</button>
+      <div class="head-actions">
+        <button class="mini" id="theme" type="button">тема: как в системе</button>
+        <button class="mini" id="settingsBtn" type="button" aria-haspopup="dialog" aria-controls="settingsModal">настройки</button>
+      </div>
+    </div>
+    <p class="lead">
+      Похороненные и нереализованные идеи русского перевода <b>Casualties: Unknown</b> (автор — Огурец),
+      ответы на частые вопросы, опросник по вырезанным задумкам и несколько спрятанных пасхалок.
+    </p>
+
+    <!-- Журнал изменений: 1.0 / 2.0 — крупные обновления (.v.major), 1.1 / 1.2 — маленькие (.v) -->
+    <details class="log" id="log">
+      <summary>Журнал изменений</summary>
+      <div class="entries">
+        <!-- Пример маленького обновления (1.1):
+        <article data-v="1.1">
+          <h3><span class="v">1.1</span> Новые записи в архиве.</h3>
+          <ul>
+            <li>Добавлены новые похороненные идеи и пара пасхалок.</li>
+          </ul>
+        </article>
+        -->
+        <!-- Пример будущего большого обновления (2.0):
+        <article data-v="2.0">
+          <h3 class="major-h"><span class="v cosmo">2.0</span> Тема Mac OS 9 и ретро-браузер.</h3>
+          <ul>
+            <li>Оконная тема для ПК по мотивам Mac OS 9 и поиск вместо чата.</li>
+          </ul>
+        </article>
+        -->
+        <article data-v="1.0">
+          <h3 class="major-h"><span class="v major">1.0</span> Запуск CU.ARC.</h3>
+          <ul>
+            <li>Экран загрузки с дискетой <code>CU RU</code>, звуком включения и пиксельным маскотом-листком.</li>
+            <li>Четыре темы оформления (светлая, цветная, космос, тёмная классика), режим «как в системе» и окно настроек.</li>
+            <li>Наполнены разделы: мёртвые и нереализованные идеи, опросник и FAQ-чат с тремя характерами Листка.</li>
+          </ul>
+        </article>
+      </div>
+    </details>
+  </header>
+
+  <!-- Вкладки -->
+  <div class="tabs" id="tabs" role="tablist" aria-label="Разделы страницы">
+    <button class="tab" id="tabIdeas" type="button" role="tab" aria-selected="true" aria-controls="panelIdeas">Мёртвые идеи</button>
+    <button class="tab" id="tabPolls" type="button" role="tab" aria-selected="false" aria-controls="panelPolls" tabindex="-1">Опросник</button>
+    <button class="tab" id="tabFaq" type="button" role="tab" aria-selected="false" aria-controls="panelFaq" tabindex="-1">Вопросы и ответы</button>
+  </div>
+
+  <!-- =========================================================================
+       Вкладка 1: Мёртвые и нереализованные идеи
+       ========================================================================= -->
+  <section class="panel-view" id="panelIdeas" role="tabpanel" aria-labelledby="tabIdeas">
+    <div class="card" data-tone="ideas">
+      <div class="card-head">
+        <h2>Категории</h2>
+      </div>
+      <div class="filters" id="ideaFilters" role="group" aria-label="Фильтр идей">
+        <button class="mini" type="button" data-cat="all" aria-pressed="true">Все</button>
+        <button class="mini" type="button" data-cat="chars" aria-pressed="false">Персонажи</button>
+        <button class="mini" type="button" data-cat="terms" aria-pressed="false">Термины</button>
+        <button class="mini" type="button" data-cat="features" aria-pressed="false">Идеи и фичи</button>
+      </div>
+    </div>
+
+    <div class="idea-grid" id="ideaGrid">
+      <article class="card" data-tone="ideas" data-cat="chars">
+        <div class="card-head">
+          <h3>Милки в женском роде</h3>
+          <span class="pill" data-tone="note">похоронено</span>
+        </div>
+        <p>Изначально имя «Милки» воспринималось скорее как женское, поэтому была задумка сделать реплики и упоминания в женском роде. Позже от этого отказались: чтобы не возникала путаница родов между описаниями предметов и самим персонажем, было решено перевести всё в мужской род.</p>
+        <div class="compare">
+          <div><small>Отклонённый вариант</small>Милки в женском роде</div>
+          <div><small>Что пошло в перевод</small>Милки в мужском роде (имя не склоняется)</div>
+        </div>
+      </article>
+
+      <article class="card" data-tone="ideas" data-cat="terms">
+        <div class="card-head">
+          <h3>«Оргстекло», «Плексиглас» и «Гибкое стекло» вместо ФлексиГласса</h3>
+          <span class="pill" data-tone="ideas">отклонено</span>
+        </div>
+        <p>Само описание предмета в игре сразу отсекает и «Гибкое стекло», и «Оргстекло»: <i>«Тонкий лист гибкого прозрачного материала из химически обработанного пластика. Идёт в крафт.»</i> — это пластик, а не стекло. А «Плексиглас» звучал так себе. В итоге остался <b>ФлексиГласс</b>.</p>
+        <div class="compare">
+          <div><small>Отклонено</small>Оргстекло · Плексиглас · Гибкое стекло</div>
+          <div><small>В переводе</small><b>ФлексиГласс</b></div>
+        </div>
+      </article>
+
+      <article class="card" data-tone="ideas" data-cat="terms">
+        <div class="card-head">
+          <h3>«Морозный фрукт» вместо Фригиантового фрукта</h3>
+          <span class="pill" data-tone="ideas">отклонено</span>
+        </div>
+        <p>В оригинале предмет называется <code>Frigiant Fruit</code> — это не обычное словарное слово, а выдуманная склейка (<code>frigid</code> + <code>giant</code> / наукообразный суффикс). Вариант «Морозный фрукт» звучал бы слишком банально, поэтому сохранили инопланетное звучание оригинала — <b>Фригиантовый фрукт</b>.</p>
+        <div class="compare">
+          <div><small>Буквальный вариант</small>Морозный фрукт</div>
+          <div><small>В переводе</small><b>Фригиантовый фрукт</b></div>
+        </div>
+      </article>
+
+      <article class="card" data-tone="ideas" data-cat="features">
+        <div class="card-head">
+          <h3>Полный перевод интерфейса и кириллический шрифт (модом)</h3>
+          <span class="pill" data-tone="status">не реализовано</span>
+        </div>
+        <p>Часть интерфейса (например, заголовки вроде <code>UNI-HEALTH</code> и отдельные надписи вне <code>RU.json</code>) нельзя перевести обычным файлом локализации. Существует способ перевести интерфейс полностью отдельным модом без прямого вмешательства в файлы игры — возможно, будет реализовано позже отдельным файлом.</p>
+      </article>
+
+      <article class="card" data-tone="ideas" data-cat="features">
+        <div class="card-head">
+          <h3>Отдельный перевод мода на мультиплеер</h3>
+          <span class="pill" data-tone="status">не реализовано</span>
+        </div>
+        <p>Идея перевести популярный кооперативный мод отдельным файлом, не смешивая его с основным <code>RU.json</code>. Пока лежит в списке возможных дополнений.</p>
+      </article>
+
+      <article class="card" data-tone="ideas" data-cat="features">
+        <div class="card-head">
+          <h3>Автообновлятор перевода</h3>
+          <span class="pill" data-tone="status">не реализовано</span>
+        </div>
+        <p>Небольшая утилита, которая сама проверяла бы свежий релиз на GitHub и обновляла <code>RU.json</code> в папке игры. Пока не делалось — ручная замена одного файла всё ещё проще и безопаснее.</p>
+      </article>
+    </div>
+  </section>
+
+  <!-- =========================================================================
+       Вкладка 2: Опросник (строго по похороненным и нереализованным идеям)
+       ========================================================================= -->
+  <section class="panel-view" id="panelPolls" role="tabpanel" aria-labelledby="tabPolls" hidden>
+    <div class="card poll-banner" data-tone="polls">
+      <div class="card-head">
+        <h2>Опросник по похороненным и нереализованным идеям</h2>
+        <div class="poll-tools">
+          <span class="pill" id="pollStatusPill" data-tone="polls">подключение…</span>
+          <button class="mini" id="pollRefresh" type="button" title="Обновить результаты" aria-label="Обновить результаты">↻</button>
+        </div>
+      </div>
+      <p class="muted">
+        Здесь собраны только отклонённые или нереализованные задумки — просто интересно посмотреть, сколько человек проголосовало бы за.
+        Один голос на опрос с одного IP-адреса. Результаты сами по себе не обязывают переписывать основной перевод.
+      </p>
+    </div>
+
+    <article class="card" data-tone="polls" data-poll-id="milky_fem">
+      <div class="card-head">
+        <h3>Делать Милки в женском роде?</h3>
+        <span class="pill" data-tone="polls">да / нет</span>
+      </div>
+      <p class="muted">Статус: похоронено (в переводе используется мужской род).</p>
+      <div class="poll-opts">
+        <button class="btn primary" type="button" data-choice="yes" disabled>Да</button>
+        <button class="btn" type="button" data-choice="no" disabled>Нет</button>
+      </div>
+      <div class="poll-bar">
+        <div class="poll-meta">
+          <span class="poll-stat">Загрузка голосов…</span>
+          <span class="poll-total"></span>
+        </div>
+        <div class="bar-track" aria-hidden="true"><div class="bar-fill"></div></div>
+      </div>
+    </article>
+
+    <article class="card" data-tone="polls" data-poll-id="ui_mod">
+      <div class="card-head">
+        <h3>Нужен ли отдельный мод для полного перевода интерфейса и кириллицы?</h3>
+        <span class="pill" data-tone="polls">да / нет</span>
+      </div>
+      <p class="muted">Статус: не реализовано (заголовки UNI-HEALTH и строки вне <code>RU.json</code>).</p>
+      <div class="poll-opts">
+        <button class="btn primary" type="button" data-choice="yes" disabled>Да</button>
+        <button class="btn" type="button" data-choice="no" disabled>Нет</button>
+      </div>
+      <div class="poll-bar">
+        <div class="poll-meta">
+          <span class="poll-stat">Загрузка голосов…</span>
+          <span class="poll-total"></span>
+        </div>
+        <div class="bar-track" aria-hidden="true"><div class="bar-fill"></div></div>
+      </div>
+    </article>
+
+    <article class="card" data-tone="polls" data-poll-id="coop_tr">
+      <div class="card-head">
+        <h3>Нужен ли отдельный перевод мода на мультиплеер?</h3>
+        <span class="pill" data-tone="polls">да / нет</span>
+      </div>
+      <p class="muted">Статус: не реализовано (отдельным файлом, независимо от основного перевода).</p>
+      <div class="poll-opts">
+        <button class="btn primary" type="button" data-choice="yes" disabled>Да</button>
+        <button class="btn" type="button" data-choice="no" disabled>Нет</button>
+      </div>
+      <div class="poll-bar">
+        <div class="poll-meta">
+          <span class="poll-stat">Загрузка голосов…</span>
+          <span class="poll-total"></span>
+        </div>
+        <div class="bar-track" aria-hidden="true"><div class="bar-fill"></div></div>
+      </div>
+    </article>
+
+    <article class="card" data-tone="polls" data-poll-id="updater">
+      <div class="card-head">
+        <h3>Нужен ли отдельный автообновлятор перевода?</h3>
+        <span class="pill" data-tone="polls">да / нет</span>
+      </div>
+      <p class="muted">Статус: не реализовано.</p>
+      <div class="poll-opts">
+        <button class="btn primary" type="button" data-choice="yes" disabled>Да</button>
+        <button class="btn" type="button" data-choice="no" disabled>Нет</button>
+      </div>
+      <div class="poll-bar">
+        <div class="poll-meta">
+          <span class="poll-stat">Загрузка голосов…</span>
+          <span class="poll-total"></span>
+        </div>
+        <div class="bar-track" aria-hidden="true"><div class="bar-fill"></div></div>
+      </div>
+    </article>
+  </section>
+
+  <!-- =========================================================================
+       Вкладка 3: Вопросы и ответы (интерактивный чат с маскотом)
+       ========================================================================= -->
+  <section class="panel-view" id="panelFaq" role="tabpanel" aria-labelledby="tabFaq" hidden>
+    <div class="cw" id="chat">
+      <div class="cw-head">
+        <span class="cw-ava" data-ava aria-hidden="true"></span>
+        <div class="cw-who"><b>Листок</b><span class="cw-status" id="chatStatus">в сети</span></div>
+      </div>
+      <div class="cw-body" id="chatBody">
+        <div class="cw-empty" id="chatEmpty">
+          <span class="cw-ava big" data-ava aria-hidden="true"></span>
+          <p>Выбери вопрос внизу</p>
+        </div>
+        <div class="chat-log" id="chatLog" aria-live="polite"></div>
+      </div>
+      <div class="cw-foot">
+        <div class="chat-ask" id="chatAsk" role="group" aria-label="Вопросы"></div>
+        <div class="cw-input">
+          <input class="cw-field" id="chatField" type="text" maxlength="200" autocomplete="off" spellcheck="false" placeholder="Выбери вопрос выше" aria-label="Свой вопрос">
+          <button class="cw-send" id="chatSend" type="button" aria-label="Отправить">↑</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <span>Перевод <b>Casualties: Unknown</b> · <span id="authorMark">Огурец</span></span>
+    <div class="foot-links">
+      <a href="https://github.com/ddsadas316-create/CasualtiesUnknown-RU" target="_blank" rel="noopener">GitHub</a>
+      <a href="https://steamcommunity.com/sharedfiles/filedetails/?id=3838327960" target="_blank" rel="noopener">Руководство в Steam</a>
+    </div>
+  </footer>
+</main>
+
+<!-- Окно настроек -->
+<div class="modal" id="settingsModal" role="dialog" aria-modal="true" aria-labelledby="setTitle" hidden>
+  <div class="modal-box">
+    <div class="modal-head">
+      <h2 id="setTitle">Настройки CU.ARC</h2>
+      <button class="modal-close" id="setClose" type="button" aria-label="Закрыть">✕</button>
+    </div>
+
+    <div class="set-group">
+      <p class="set-label">Характер Листка (в FAQ-чате)</p>
+      <div class="tone-row" id="toneRow" role="group" aria-label="Характер Листка">
+        <button class="tone-btn" type="button" data-tone-opt="neutral" aria-pressed="true">Нейтральный</button>
+        <button class="tone-btn" type="button" data-tone-opt="friendly" aria-pressed="false">Дружелюбный</button>
+        <button class="tone-btn tsun" id="toneTsun" type="button" data-tone-opt="tsundere" aria-pressed="false">Цундере</button>
+      </div>
+      <p class="tsun-note" id="tsunNote" aria-live="polite"></p>
+    </div>
+
+    <div class="set-group">
+      <p class="set-label">Шрифт</p>
+      <div class="tone-row" id="fontRow" role="group" aria-label="Шрифт страницы">
+        <button class="tone-btn" type="button" data-font-opt="pt" aria-pressed="true">PT Sans</button>
+        <button class="tone-btn" type="button" data-font-opt="comic" aria-pressed="false" style="font-family: 'Comic Sans MS', 'Comic Neue', cursive">Comic Sans</button>
+      </div>
+    </div>
+
+    <div class="set-group">
+      <p class="set-label">Интерфейс</p>
+      <label class="chk" for="setSkipBoot"><input type="checkbox" id="setSkipBoot"> Пропускать загрузку с дискетой</label>
+      <label class="chk" for="setCalm"><input type="checkbox" id="setCalm"> Уменьшить анимации</label>
+    </div>
+  </div>
+</div>
+
+<script>
+(function () {
+  const $ = (id) => document.getElementById(id);
+  const STORE_KEY = "cu-ru-archive-v1";
+  const BOOT_TPL = $("boot") ? $("boot").cloneNode(true) : null;
+  const THEMES = {
+    system: "как в системе",
+    light: "светлая",
+    color: "цветная",
+    space: "космос",
+    dark: "тёмная классика"
+  };
+
+  let state = { theme: "system", tone: "neutral", font: "pt", skipBoot: false, calm: false };
+  try {
+    const saved = JSON.parse(localStorage.getItem(STORE_KEY) || "null");
+    if (saved && typeof saved === "object") state = Object.assign(state, saved);
+  } catch (e) {}
+  if (!["neutral", "friendly", "tsundere"].includes(state.tone)) state.tone = "neutral";
+  if (!["pt", "comic"].includes(state.font)) state.font = "pt";
+  function save() {
+    try { localStorage.setItem(STORE_KEY, JSON.stringify(state)); } catch (e) {}
+  }
+  const calm = () => !!state.calm || !!(window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches);
+  const tok = (k, d) => getComputedStyle(document.documentElement).getPropertyValue(k).trim() || d;
+
+  /* =========================================================================
+     Маскот-листок 32×32 (пиксельный SVG, утверждённое положение лица dy = -2)
+     mood: "sleep" | "happy" | "crash"
+     ========================================================================= */
+  function pageMascotSVG(mood, ink, fill, blush) {
+    let face = "";
+    if (mood === "sleep") {
+      face =
+        '<rect x="10" y="15" width="3" height="1" fill="' + ink + '"/>' +
+        '<rect x="19" y="15" width="3" height="1" fill="' + ink + '"/>' +
+        '<rect x="14" y="20" width="4" height="1" fill="' + ink + '"/>';
+    } else if (mood === "happy") {
+      face =
+        '<rect x="10" y="15" width="1" height="1" fill="' + ink + '"/>' +
+        '<rect x="11" y="14" width="1" height="1" fill="' + ink + '"/>' +
+        '<rect x="12" y="15" width="1" height="1" fill="' + ink + '"/>' +
+        '<rect x="19" y="15" width="1" height="1" fill="' + ink + '"/>' +
+        '<rect x="20" y="14" width="1" height="1" fill="' + ink + '"/>' +
+        '<rect x="21" y="15" width="1" height="1" fill="' + ink + '"/>' +
+        (blush
+          ? '<rect x="8" y="17" width="2" height="1" fill="' + blush + '"/><rect x="22" y="17" width="2" height="1" fill="' + blush + '"/>'
+          : "") +
+        '<rect x="12" y="19" width="1" height="1" fill="' + ink + '"/>' +
+        '<rect x="13" y="20" width="1" height="1" fill="' + ink + '"/>' +
+        '<rect x="14" y="21" width="4" height="1" fill="' + ink + '"/>' +
+        '<rect x="18" y="20" width="1" height="1" fill="' + ink + '"/>' +
+        '<rect x="19" y="19" width="1" height="1" fill="' + ink + '"/>';
+    } else {
+      face =
+        '<rect x="10" y="13" width="1" height="1" fill="' + ink + '"/><rect x="12" y="13" width="1" height="1" fill="' + ink + '"/>' +
+        '<rect x="11" y="14" width="1" height="1" fill="' + ink + '"/>' +
+        '<rect x="10" y="15" width="1" height="1" fill="' + ink + '"/><rect x="12" y="15" width="1" height="1" fill="' + ink + '"/>' +
+        '<rect x="19" y="13" width="1" height="1" fill="' + ink + '"/><rect x="21" y="13" width="1" height="1" fill="' + ink + '"/>' +
+        '<rect x="20" y="14" width="1" height="1" fill="' + ink + '"/>' +
+        '<rect x="19" y="15" width="1" height="1" fill="' + ink + '"/><rect x="21" y="15" width="1" height="1" fill="' + ink + '"/>' +
+        '<rect x="12" y="21" width="1" height="1" fill="' + ink + '"/>' +
+        '<rect x="13" y="20" width="1" height="1" fill="' + ink + '"/>' +
+        '<rect x="14" y="19" width="4" height="1" fill="' + ink + '"/>' +
+        '<rect x="18" y="20" width="1" height="1" fill="' + ink + '"/>' +
+        '<rect x="19" y="21" width="1" height="1" fill="' + ink + '"/>';
+    }
+    return (
+      '<svg viewBox="0 0 32 32" shape-rendering="crispEdges" aria-hidden="true">' +
+        '<polygon points="7,4 19,4 19,9 25,9 25,28 7,28" fill="' + fill + '"/>' +
+        '<polygon points="19,4 25,9 19,9" fill="' + ink + '" fill-opacity="0.16"/>' +
+        '<rect x="6" y="3" width="14" height="1" fill="' + ink + '"/>' +
+        '<rect x="6" y="4" width="1" height="24" fill="' + ink + '"/>' +
+        '<rect x="6" y="28" width="20" height="1" fill="' + ink + '"/>' +
+        '<rect x="25" y="9" width="1" height="19" fill="' + ink + '"/>' +
+        '<rect x="20" y="4" width="1" height="1" fill="' + ink + '"/>' +
+        '<rect x="21" y="5" width="1" height="1" fill="' + ink + '"/>' +
+        '<rect x="22" y="6" width="1" height="1" fill="' + ink + '"/>' +
+        '<rect x="23" y="7" width="1" height="1" fill="' + ink + '"/>' +
+        '<rect x="24" y="8" width="1" height="1" fill="' + ink + '"/>' +
+        '<rect x="19" y="4" width="1" height="6" fill="' + ink + '"/>' +
+        '<rect x="19" y="9" width="6" height="1" fill="' + ink + '"/>' +
+        face +
+      '</svg>'
+    );
+  }
+
+  function renderBrandIcon() {
+    const svg = pageMascotSVG("happy", tok("--ink", "#3b2830"), tok("--surface", "#faeaee"), tok("--accent", "#b5436a"));
+    const el = $("brandIcon");
+    if (el) el.innerHTML = svg;
+    document.querySelectorAll("[data-ava]").forEach((a) => { a.innerHTML = svg; });
+  }
+
+  /* =========================================================================
+     Темы и круговой переход (View Transition)
+     ========================================================================= */
+  function hostDark() {
+    return !!(window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches);
+  }
+  function applyTheme() {
+    if (!THEMES[state.theme]) state.theme = "system";
+    const skin = state.theme === "system" ? (hostDark() ? "space" : "light") : state.theme;
+    if (document.documentElement.dataset.skin !== skin) document.documentElement.dataset.skin = skin;
+    $("theme").textContent = "тема: " + THEMES[state.theme];
+    renderBrandIcon();
+  }
+  try {
+    matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => {
+      if (state.theme === "system") applyTheme();
+    });
+  } catch (e) {}
+
+  const themeT = [];
+  let dizzyT = 0;
+  $("theme").onclick = () => {
+    const now = Date.now();
+    themeT.push(now);
+    while (themeT.length && now - themeT[0] > 4200) themeT.shift();
+    if (themeT.length === 8) {
+      document.body.classList.add("dizzy");
+      clearTimeout(dizzyT);
+      dizzyT = setTimeout(() => document.body.classList.remove("dizzy"), 3600);
+      showToast("Хватит крутить темы, у меня уже голова кружится.", "Листок");
+    } else if (themeT.length >= 14) {
+      themeT.length = 0;
+      document.body.classList.remove("dizzy");
+      sadCrash({
+        codes: "000000EE\n0000ТЕМА",
+        note: "переключатель тем перегрелся.",
+        toast: "Темы не карусель. Выбери уже одну."
+      });
+      return;
+    }
+    const go = () => {
+      state.theme = { system: "light", light: "color", color: "space", space: "dark", dark: "system" }[state.theme] || "system";
+      applyTheme();
+      save();
+    };
+    if (!document.startViewTransition || calm()) return go();
+    const r = $("theme").getBoundingClientRect();
+    const x = r.left + r.width / 2, y = r.top + r.height / 2;
+    const end = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
+    const root = document.documentElement;
+    root.classList.add("vt");
+    const t = document.startViewTransition(go);
+    const pc = (v) => v.toFixed(3) + "%";
+    const cx = pc(x / innerWidth * 100), cy = pc(y / innerHeight * 100);
+    const cr = pc(end / Math.sqrt((innerWidth * innerWidth + innerHeight * innerHeight) / 2) * 100);
+    t.ready.then(() => root.animate(
+      { clipPath: ["circle(0% at " + cx + " " + cy + ")", "circle(" + cr + " at " + cx + " " + cy + ")"] },
+      { duration: 700, easing: "cubic-bezier(.4, 0, .2, 1)", pseudoElement: "::view-transition-new(root)" }
+    )).catch(() => {});
+    t.finished.finally(() => root.classList.remove("vt"));
+  };
+
+  /* =========================================================================
+     Web Audio: аккорд включения и звук краша
+     ========================================================================= */
+  let acRef = null;
+  function getAudio() {
+    try {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return null;
+      acRef = acRef || new AC();
+      if (acRef.state === "suspended") acRef.resume();
+      return acRef;
+    } catch (e) { return null; }
+  }
+
+  let revBuf = null;
+  function roomIR(ac) {
+    if (revBuf && revBuf.sampleRate === ac.sampleRate) return revBuf;
+    const sr = ac.sampleRate, len = Math.floor(sr * 3.4), b = ac.createBuffer(2, len, sr), pre = Math.floor(sr * 0.02);
+    for (let ch = 0; ch < 2; ch++) {
+      const d = b.getChannelData(ch); let lp = 0;
+      for (let i = pre; i < len; i++) {
+        lp += ((Math.random() * 2 - 1) - lp) * 0.32;
+        d[i] = lp * Math.pow(1 - i / len, 2.4);
+      }
+    }
+    return (revBuf = b);
+  }
+
+  function chime(acIn) {
+    const ac = acIn || getAudio(); if (!ac) return;
+    const t = ac.currentTime + 0.04, end = t + 5.4;
+    const out = ac.createGain(), comp = ac.createDynamicsCompressor();
+    out.gain.value = 0.65;
+    comp.threshold.value = -18; comp.knee.value = 12; comp.ratio.value = 3; comp.attack.value = 0.005; comp.release.value = 0.35;
+    out.connect(comp); comp.connect(ac.destination);
+    const rev = ac.createConvolver(), wet = ac.createGain();
+    rev.buffer = roomIR(ac); wet.gain.value = 0.55; rev.connect(wet); wet.connect(out);
+    const tone = ac.createBiquadFilter(); tone.type = "lowpass"; tone.Q.value = 0.4;
+    tone.frequency.setValueAtTime(900, t);
+    tone.frequency.exponentialRampToValueAtTime(7500, t + 0.09);
+    tone.frequency.exponentialRampToValueAtTime(3000, t + 4);
+    const low = ac.createBiquadFilter(); low.type = "lowshelf"; low.frequency.value = 140; low.gain.value = -5;
+    const pres = ac.createBiquadFilter(); pres.type = "peaking"; pres.frequency.value = 1800; pres.Q.value = 0.8; pres.gain.value = 7;
+    tone.connect(low); low.connect(pres); pres.connect(out); pres.connect(rev);
+
+    const nb = ac.createBuffer(1, Math.floor(ac.sampleRate * 0.08), ac.sampleRate), nd = nb.getChannelData(0);
+    for (let i = 0; i < nd.length; i++) nd[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / nd.length, 3);
+    const ns = ac.createBufferSource(), bp = ac.createBiquadFilter(), ng = ac.createGain();
+    ns.buffer = nb; bp.type = "bandpass"; bp.frequency.value = 2200; bp.Q.value = 0.7; ng.gain.value = 0.12;
+    ns.connect(bp); bp.connect(ng); ng.connect(tone); ns.start(t);
+
+    const NOTES = [
+      [69.30, .16, 4.8, 0], [103.83, .11, 4.4, -.2], [138.59, .1, 4.1, .2], [207.65, .08, 3.7, -.45],
+      [311.13, .065, 3.2, .5], [349.23, .06, 3, -.6], [415.30, .045, 2.6, .35], [554.37, .035, 2.2, -.25]
+    ];
+    NOTES.forEach(n => { n[0] *= Math.pow(2, -2 / 12); });
+    NOTES.forEach(([f, vol, dec, pan], i) => {
+      const s0 = t + i * 0.007;
+      let dest = tone;
+      if (ac.createStereoPanner) { const p = ac.createStereoPanner(); p.pan.value = pan; p.connect(tone); dest = p; }
+      const parts = [[1, 1, 0], [1, .8, 5], [2, .55, -3], [3, .3, 2], [4, .12, 0]];
+      if (i >= 5) parts.push([2.76, .14, 0], [5.4, .05, 0]);
+      parts.forEach(([mul, k, cents]) => {
+        const o = ac.createOscillator(), g = ac.createGain(), dd = dec / Math.pow(mul, 0.7);
+        o.type = "sine"; o.frequency.value = f * mul; o.detune.value = cents;
+        g.gain.setValueAtTime(0.0001, s0);
+        g.gain.exponentialRampToValueAtTime(vol * k, s0 + (i < 3 ? 0.02 : 0.01));
+        g.gain.exponentialRampToValueAtTime(0.0001, s0 + dd);
+        o.connect(g); g.connect(dest); o.start(s0); o.stop(Math.min(end, s0 + dd + 0.05));
+      });
+    });
+  }
+
+  let crashSnd = null;
+  function sadCrashSound() {
+    const ac = getAudio(); if (!ac) return;
+    const t = ac.currentTime + 0.02, sr = ac.sampleRate;
+    const len = Math.floor(sr * 0.32), buf = ac.createBuffer(1, len, sr), d = buf.getChannelData(0);
+    let ph = 0;
+    for (let i = 0; i < len; i++) {
+      const k = i / len, f = 380 + 620 * k;
+      ph += 2 * Math.PI * f / sr;
+      let v = 0.6 * Math.sin(ph) + 0.25 * Math.sin(2 * ph) + 0.12 * Math.sin(3.01 * ph) + 0.05 * (Math.random() * 2 - 1);
+      v = Math.round(v * 8) / 8;
+      d[i] = v * Math.min(1, i / 200);
+    }
+    const src = ac.createBufferSource(), g = ac.createGain();
+    src.buffer = buf; src.loop = true; src.loopStart = 0.13; src.loopEnd = 0.17;
+    g.gain.setValueAtTime(0.13, t);
+    src.connect(g); g.connect(ac.destination); src.start(t);
+    const SPOTS = [[0.15, 0.172], [0.13, 0.17], [0.205, 0.236], [0.15, 0.172], [0.13, 0.17]];
+    let n = 0;
+    const jump = () => {
+      if (!crashSnd || crashSnd.src !== src) return;
+      const [a, b] = SPOTS[n++ % SPOTS.length];
+      try { src.loopStart = a; src.loopEnd = b; } catch (e) {}
+      crashSnd.timer = setTimeout(jump, 900 + Math.random() * 1500);
+    };
+    crashSnd = { ac, src, g, timer: setTimeout(jump, 650) };
+  }
+  function crashSoundStop() {
+    const c = crashSnd; if (!c) return; crashSnd = null; clearTimeout(c.timer);
+    try {
+      const t = c.ac.currentTime;
+      c.g.gain.cancelScheduledValues(t);
+      c.g.gain.setValueAtTime(0.13, t);
+      c.g.gain.linearRampToValueAtTime(0, t + 0.03);
+      c.src.stop(t + 0.05);
+    } catch (e) {}
+  }
+
+  /* =========================================================================
+     Экран краша и всплывающий тост
+     ========================================================================= */
+  function showToast(text, sub) {
+    document.querySelectorAll(".toast").forEach(e => e.remove());
+    const d = document.createElement("div");
+    d.className = "toast";
+    d.setAttribute("role", "status");
+    const t = document.createElement("span");
+    t.textContent = text;
+    d.appendChild(t);
+    if (sub) {
+      const s = document.createElement("small");
+      s.textContent = sub;
+      d.appendChild(s);
+    }
+    d.onclick = () => d.remove();
+    document.body.appendChild(d);
+    setTimeout(() => d.remove(), 6000);
+  }
+
+  function sadCrash(o) {
+    o = o || {};
+    if (document.querySelector(".sadpage")) return;
+    const ov = document.createElement("div");
+    ov.className = "sadpage";
+    ov.setAttribute("role", "alert");
+    const box = document.createElement("div");
+    box.className = "sad-box";
+    const ico = document.createElement("div");
+    ico.className = "sad-icon";
+    ico.innerHTML = pageMascotSVG("crash", "#ffffff", "#000000", null);
+    const codes = document.createElement("p");
+    codes.className = "sad-codes";
+    codes.textContent = o.codes || "0000000F\n0000CU_RU";
+    const note = document.createElement("p");
+    note.className = "sad-note";
+    note.textContent = o.note || "страница не выдержала и упала.";
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "sad-btn";
+    btn.textContent = "Перезапуск";
+    btn.hidden = true;
+    box.append(ico, codes, note, btn);
+    ov.appendChild(box);
+    document.body.appendChild(ov);
+    sadCrashSound();
+
+    const t1 = setTimeout(() => {
+      btn.hidden = false;
+      try { btn.focus({ preventScroll: true }); } catch (e) {}
+    }, 1500);
+    const trap = (e) => { if (e.key === "Tab") { e.preventDefault(); if (!btn.hidden) btn.focus(); } };
+    document.addEventListener("keydown", trap, true);
+
+    let done = false;
+    btn.onclick = () => {
+      if (done) return;
+      done = true;
+      clearTimeout(t1);
+      document.removeEventListener("keydown", trap, true);
+      crashSoundStop();
+      box.remove();
+      setTimeout(() => {
+        if (o.onRestart) o.onRestart();
+        const after = () => showToast(o.toast || "Перезагрузились. Больше так не ломай.", "CU RU");
+        if (!rebootScreen(after)) { chime(); after(); }
+        ov.classList.add("out");
+        setTimeout(() => ov.remove(), 450);
+      }, 600);
+    };
+  }
+
+  /* =========================================================================
+     Журнал изменений: авто-версия в кнопке и плавное раскрытие
+     ========================================================================= */
+  function smoothDetails(d) {
+    const sum = d.querySelector("summary"); if (!sum) return;
+    let anim = null, closing = false;
+    const still = () => calm() || !d.animate;
+    const finish = (open) => { d.open = open; anim = null; closing = false; d.style.height = ""; d.style.overflow = ""; };
+    const run = (from, to, open) => {
+      if (anim) anim.cancel();
+      anim = d.animate({ height: [from + "px", to + "px"] }, { duration: open ? 340 : 260, easing: "cubic-bezier(.4, 0, .2, 1)" });
+      anim.onfinish = () => finish(open);
+    };
+    d.smoothToggle = () => {
+      if (still()) { d.open = !d.open; return; }
+      d.style.overflow = "hidden";
+      const cs = getComputedStyle(d);
+      const shut = sum.offsetHeight + parseFloat(cs.paddingTop) + parseFloat(cs.paddingBottom) + parseFloat(cs.borderTopWidth) + parseFloat(cs.borderBottomWidth);
+      if (closing || !d.open) {
+        const from = anim ? d.getBoundingClientRect().height : shut;
+        closing = false; d.open = true; d.style.height = "";
+        const to = d.getBoundingClientRect().height;
+        d.style.height = from + "px";
+        run(from, to, true);
+      } else {
+        const from = d.getBoundingClientRect().height;
+        closing = true;
+        run(from, shut, false);
+      }
+    };
+    sum.addEventListener("click", (e) => { e.preventDefault(); d.smoothToggle(); });
+  }
+
+  const logEl = $("log"), verBtn = $("ver");
+  if (logEl && verBtn) {
+    smoothDetails(logEl);
+    const latest = logEl.querySelector("[data-v]");
+    if (latest) verBtn.textContent = "v" + latest.dataset.v;
+    const syncVer = () => verBtn.setAttribute("aria-expanded", logEl.open ? "true" : "false");
+    logEl.addEventListener("toggle", syncVer);
+    verBtn.onclick = () => { logEl.smoothToggle(); syncVer(); };
+    syncVer();
+  }
+
+  /* =========================================================================
+     Вкладки с плавной полоской
+     ========================================================================= */
+  const tabBtns = Array.from(document.querySelectorAll('#tabs [role="tab"]'));
+  const tabPanels = tabBtns.map(b => $(b.getAttribute("aria-controls")));
+  const tabInk = document.createElement("span");
+  tabInk.className = "tab-ink";
+  tabInk.setAttribute("aria-hidden", "true");
+  $("tabs").appendChild(tabInk);
+
+  function moveInk() {
+    const active = tabBtns.find(b => b.getAttribute("aria-selected") === "true") || tabBtns[0];
+    if (!active) return;
+    tabInk.style.width = active.offsetWidth + "px";
+    tabInk.style.transform = "translateX(" + active.offsetLeft + "px)";
+  }
+  let onOpenPolls = () => {};
+  function showTab(index) {
+    tabBtns.forEach((b, i) => {
+      const on = i === index;
+      b.setAttribute("aria-selected", on ? "true" : "false");
+      b.tabIndex = on ? 0 : -1;
+      const p = tabPanels[i];
+      if (!p) return;
+      p.hidden = !on;
+      if (on && !calm()) {
+        Array.from(p.children).forEach((c, ci) => c.style.setProperty("--i", ci));
+        p.classList.remove("in");
+        void p.offsetWidth;
+        p.classList.add("in");
+      }
+    });
+    moveInk();
+    if (tabPanels[index] === $("panelPolls")) onOpenPolls();
+  }
+  tabBtns.forEach((b, i) => { b.onclick = () => showTab(i); });
+  $("tabs").addEventListener("keydown", (e) => {
+    if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
+    e.preventDefault();
+    const cur = tabBtns.findIndex(b => b.getAttribute("aria-selected") === "true");
+    const next = (cur + (e.key === "ArrowRight" ? 1 : -1) + tabBtns.length) % tabBtns.length;
+    showTab(next);
+    tabBtns[next].focus();
+  });
+  moveInk();
+  requestAnimationFrame(() => $("tabs").classList.add("ready"));
+  try { document.fonts.ready.then(moveInk); } catch (e) {}
+  window.addEventListener("resize", moveInk);
+
+  /* Фильтр карточек в «Мёртвых идеях» */
+  const filterBtns = Array.from(document.querySelectorAll("#ideaFilters [data-cat]"));
+  const ideaCards = Array.from(document.querySelectorAll("#ideaGrid [data-cat]"));
+  filterBtns.forEach(btn => {
+    btn.onclick = () => {
+      const cat = btn.dataset.cat;
+      filterBtns.forEach(b => b.setAttribute("aria-pressed", b === btn ? "true" : "false"));
+      ideaCards.forEach(c => { c.hidden = (cat !== "all" && c.dataset.cat !== cat); });
+    };
+  });
+
+  /* =========================================================================
+     FAQ-чат с маскотом и 3 характера Листка (neutral / friendly / tsundere)
+     ========================================================================= */
+  const plural = (n, a, b, c) => {
+    const m10 = n % 10, m100 = n % 100;
+    return m10 === 1 && m100 !== 11 ? a : (m10 >= 2 && m10 <= 4 && (m100 < 12 || m100 > 14) ? b : c);
+  };
+
+  /* =========================================================================
+     Живой опросник (Yandex Cloud Functions + YDB Serverless)
+     ========================================================================= */
+  (function () {
+    const POLL_API = "https://functions.yandexcloud.net/d4ebr5qd9i169gbvof86";
+    const cards = Array.from(document.querySelectorAll("#panelPolls [data-poll-id]"));
+    const statusPill = $("pollStatusPill");
+    const refreshBtn = $("pollRefresh");
+    if (!cards.length) return;
+
+    const POLL_MSG = {
+      neutral: {
+        ok: "Голос учтён.",
+        dup: "С этого IP в этом опросе уже голосовали.",
+        err: "Не удалось отправить голос. Попробуй ещё раз чуть позже."
+      },
+      friendly: {
+        ok: "Голос записан, спасибо за участие!",
+        dup: "Похоже, с этого адреса здесь уже голосовали — обновил результаты!",
+        err: "Ой, сервер не ответил — попробуй нажать чуть позже!"
+      },
+      tsundere: {
+        ok: "Ладно, записала твой голос. Не благодари. (￣^￣)",
+        dup: "Эй, с этого IP тут уже голосовали! Не жульничай! (｀へ´)",
+        err: "Сервер не ответил! Попробуй ещё раз чуть позже, ладно? (・_・;)"
+      }
+    };
+    const pMsg = (k) => (POLL_MSG[state.tone] || POLL_MSG.neutral)[k];
+
+    let loaded = false, loading = false, lastData = null;
+    const busy = {};
+
+    function fetchJson(opts) {
+      const ctrl = typeof AbortController === "function" ? new AbortController() : null;
+      const timer = ctrl ? setTimeout(() => ctrl.abort(), 14000) : 0;
+      const cfg = Object.assign({ cache: "no-store" }, opts || {});
+      if (ctrl) cfg.signal = ctrl.signal;
+      return fetch(POLL_API, cfg).then(async (res) => {
+        clearTimeout(timer);
+        let data = null;
+        try { data = await res.json(); } catch (e) {}
+        return { status: res.status, ok: res.ok, data };
+      }).catch((err) => {
+        clearTimeout(timer);
+        throw err;
+      });
+    }
+
+    function render(data) {
+      lastData = data;
+      const polls = (data && data.polls) || {};
+      const mine = (data && data.my_votes) || {};
+      if (statusPill) statusPill.textContent = "онлайн · 1 голос с IP";
+      cards.forEach((card) => {
+        const pid = card.dataset.pollId;
+        const c = polls[pid] || { yes: 0, no: 0 };
+        const yes = Number(c.yes) || 0, no = Number(c.no) || 0, total = yes + no;
+        const pctYes = total ? Math.round((yes / total) * 100) : 0;
+        const pctNo = total ? (100 - pctYes) : 0;
+        const voted = mine[pid] || "";
+
+        const statEl = card.querySelector(".poll-stat");
+        const totalEl = card.querySelector(".poll-total");
+        const trackEl = card.querySelector(".bar-track");
+        const fillEl = card.querySelector(".bar-fill");
+        const headPill = card.querySelector(".card-head .pill");
+
+        if (statEl) {
+          statEl.textContent = total
+            ? "Да — " + pctYes + "% (" + yes + ") · Нет — " + pctNo + "% (" + no + ")"
+            : "Пока никто не голосовал";
+        }
+        if (totalEl) {
+          totalEl.textContent = total + " " + plural(total, "голос", "голоса", "голосов");
+        }
+        if (trackEl) trackEl.classList.toggle("has-votes", total > 0);
+        if (fillEl) fillEl.style.width = pctYes + "%";
+        if (headPill) headPill.textContent = voted ? "голос учтён" : "да / нет";
+
+        card.querySelectorAll("button[data-choice]").forEach((btn) => {
+          const ch = btn.dataset.choice;
+          const base = ch === "yes" ? "Да" : "Нет";
+          btn.textContent = (voted === ch ? "✓ " : "") + base;
+          btn.classList.toggle("chosen", voted === ch);
+          btn.disabled = !!voted || !!busy[pid];
+        });
+      });
+    }
+
+    function setOffline(reason) {
+      if (statusPill) statusPill.textContent = "нет связи · нажми ↻";
+      if (lastData) return;
+      cards.forEach((card) => {
+        const statEl = card.querySelector(".poll-stat");
+        const totalEl = card.querySelector(".poll-total");
+        if (statEl) statEl.textContent = reason || "Не удалось загрузить голоса. Нажми ↻ сверху.";
+        if (totalEl) totalEl.textContent = "";
+        card.querySelectorAll("button[data-choice]").forEach((btn) => { btn.disabled = true; });
+      });
+    }
+
+    async function loadPolls(force) {
+      if (loading || (loaded && !force)) return;
+      loading = true;
+      if (statusPill) statusPill.textContent = "обновление…";
+      if (refreshBtn) refreshBtn.disabled = true;
+      try {
+        const r = await fetchJson({ method: "GET" });
+        if (r.ok && r.data && r.data.polls) {
+          loaded = true;
+          render(r.data);
+        } else {
+          setOffline("Сервер вернул ошибку (" + r.status + "). Нажми ↻ сверху.");
+        }
+      } catch (e) {
+        setOffline("Не удалось достучаться до сервера. Нажми ↻ сверху.");
+      } finally {
+        loading = false;
+        if (refreshBtn) refreshBtn.disabled = false;
+      }
+    }
+
+    async function castVote(card, choice, btn) {
+      const pid = card.dataset.pollId;
+      if (busy[pid]) return;
+      busy[pid] = true;
+      card.querySelectorAll("button[data-choice]").forEach((b) => { b.disabled = true; });
+      btn.textContent = "Отправка…";
+      try {
+        const r = await fetchJson({
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=UTF-8" },
+          body: JSON.stringify({ poll_id: pid, choice })
+        });
+        if (r.status === 409 && r.data && r.data.polls) {
+          loaded = true;
+          busy[pid] = false;
+          render(r.data);
+          showToast(pMsg("dup"), "Опросник");
+          return;
+        }
+        if (r.ok && r.data && r.data.polls) {
+          loaded = true;
+          busy[pid] = false;
+          render(r.data);
+          showToast(pMsg("ok"), "Опросник");
+          return;
+        }
+        throw new Error("bad_status_" + r.status);
+      } catch (e) {
+        busy[pid] = false;
+        if (lastData) render(lastData);
+        else {
+          card.querySelectorAll("button[data-choice]").forEach((b) => {
+            b.textContent = b.dataset.choice === "yes" ? "Да" : "Нет";
+            b.disabled = false;
+          });
+        }
+        showToast(pMsg("err"), "Опросник");
+      }
+    }
+
+    cards.forEach((card) => {
+      card.querySelectorAll("button[data-choice]").forEach((btn) => {
+        btn.onclick = () => castVote(card, btn.dataset.choice, btn);
+      });
+    });
+    if (refreshBtn) refreshBtn.onclick = () => loadPolls(true);
+    onOpenPolls = () => loadPolls(false);
+  })();
+  const TONES = {
+    neutral: {
+      online: "в сети",
+      thinking: "думает…",
+      typing: "печатает…",
+      offline: "не отвечает",
+      empty: "Выбери вопрос внизу",
+      ph: "Выбери вопрос выше",
+      donePh: "Вопросы кончились",
+      fold: (n) => "Подумал: " + n + " " + plural(n, "шаг", "шага", "шагов"),
+      ended: {
+        s: ["Ищу ещё вопросы", "Вопросов не осталось"],
+        a: "Всё, заготовленные вопросы кончились. Хочешь спросить ещё раз — перезагрузи страницу, я сделаю вид, что мы не знакомы."
+      },
+      free: {
+        s: ["Читаю вопрос", "Ищу его в списке", "Не нахожу"],
+        a: "ЧТ...?",
+        note: "неожиданный вопрос. листок завис.",
+        toast: "Написано же: выбирай вопрос выше."
+      }
+    },
+    friendly: {
+      online: "рад помочь",
+      thinking: "обдумывает…",
+      typing: "пишет ответ…",
+      offline: "растерялся…",
+      empty: "Привет! Выбирай любой вопрос внизу — с радостью расскажу.",
+      ph: "Нажми на любой вопрос выше :)",
+      donePh: "На сегодня вопросы кончились!",
+      fold: (n) => "Поразмышлял: " + n + " " + plural(n, "шаг", "шага", "шагов"),
+      ended: {
+        s: ["Проверяю, не пропустил ли чего", "На всё ответил!"],
+        a: "Кажется, мы разобрали все вопросы! Если захочется перечитать заново — просто обнови страницу, с удовольствием повторю."
+      },
+      free: {
+        s: ["Читаю твой вопрос", "Ищу его в шпаргалке", "Ой, такого там нет…"],
+        a: "Ой, я растерялся…",
+        note: "листок слишком старался ответить на свой вопрос и завис.",
+        toast: "Прости! Я пока умею отвечать только на вопросы из списка выше."
+      }
+    },
+    tsundere: {
+      online: "занята (ну ладно)",
+      thinking: "ворчит…",
+      typing: "ладно, печатает…",
+      offline: "СЛОМАЛАСЬ",
+      empty: "Выбирай уже вопрос внизу, я не весь день свободна! (￣ヘ￣)",
+      ph: "Жми на кнопки выше, не выдумывай",
+      donePh: "Всё, вопросы кончились!",
+      fold: (n) => "Неохотно подумала: " + n + " " + plural(n, "шаг", "шага", "шагов"),
+      ended: {
+        s: ["Проверяю список", "Пусто", "Наконец-то"],
+        a: "Всё, вопросы кончились! Можешь закрывать вкладку. …Ну или перезагрузи страницу, если вдруг захотелось ещё раз поболтать. <span class=\"kao\">(・ε・)</span>"
+      },
+      free: {
+        s: ["Смотрю на поле ввода", "Ты серьёзно вписал это руками?!", "Перегрев"],
+        a: "ТЫ ЧЕГО ТУДА ПИШЕШЬ?! <span class=\"kao\">(╯°□°)╯</span>",
+        note: "страница не выдержала самодеятельности и упала.",
+        toast: "Я ЖЕ СКАЗАЛА: ВЫБИРАЙ ИЗ СПИСКА! Понажимают тут… (｀へ´)"
+      }
+    }
+  };
+  const curTone = () => TONES[state.tone] || TONES.neutral;
+
+  const FAQ = [
+    {
+      q: "Почему перевод не на 100% ручной (63% вручную / 37% ИИ)?",
+      neutral: {
+        s: ["Считаю объём строк в RU.json", "Оцениваю время ручного перевода с нуля", "Собираю ответ"],
+        a: "Переводить каждую строку с нуля вручную — огромная потеря времени. Нейросеть даёт черновик, пусть и кривой, а дальше идёт ручная правка сломанного русского — это сильно упрощает работу."
+      },
+      friendly: {
+        s: ["Заглядываю в процесс работы", "Вспоминаю, сколько там строк"],
+        a: "Переводить каждую строчку целиком с нуля отняло бы кучу времени! Нейросеть помогает сделать черновой прогон, а потом всё вручную вычитывается и приводится в нормальный русский — так работа идёт намного живее."
+      },
+      tsundere: {
+        s: ["Считаю тысячи строк в файле", "Вздыхаю", "Объясняю на пальцах"],
+        a: "Потому что переводить каждую строчку вручную с нуля — огромная трата времени, очевидно же! Нейросеть скидывает кривой черновик, а потом автор сидит и руками чинит сломанный русский. Сам попробуй две с лишним тысячи строк с нуля забить! <span class=\"kao\">(ノಠ益ಠ)ノ</span>"
+      }
+    },
+    {
+      q: "Значит, перевод — обычный нейрослоп?",
+      neutral: {
+        s: ["Сверяю с прошлым вопросом", "Сравниваю сырой прогон и ручную редактуру"],
+        a: "Нет. Одно дело — скормить файл нейросети и выложить как есть, и совсем другое — потом вручную поправить все недочёты, опираясь на контекст игры и её механики."
+      },
+      friendly: {
+        s: ["Проверяю, что на самом деле делалось с текстом", "Спешу успокоить!"],
+        a: "Вовсе нет! Одно дело — прогнать текст через нейросеть и выложить не глядя, и совсем другое — потом вручную поправить все ошибки и формулировки с опорой на контекст игры и её механики."
+      },
+      tsundere: {
+        s: ["Читаю вопрос ещё раз", "Хмурюсь", "Считаю до трёх"],
+        a: "Чего?! Не путай сырой прогон, который выложили не читая, с нормальной ручной правкой! Тут все недочёты вычищались вручную под контекст игры и её механики — так что ярлыки свои оставь при себе. <span class=\"kao\">(ಠ_ಠ)</span>"
+      }
+    },
+    {
+      q: "Почему перевод делался с нуля, а не поверх полуофициального?",
+      neutral: {
+        s: ["Проверяю происхождение строк", "Совпадений по базе нет"],
+        a: "Потому что это независимый перевод, который не опирается на другие локализации. Все похожие строки — случайность."
+      },
+      friendly: {
+        s: ["Заглядываю в заметки автора", "Вот как всё было!"],
+        a: "Потому что этот перевод изначально делался полностью независимо и не опирается на чужие локализации. Если где-то и попадаются похожие формулировки — это просто совпадение!"
+      },
+      tsundere: {
+        s: ["Проверяю архив", "Никаких чужих исходников"],
+        a: "Потому что перевод независимый и ни у кого ничего не списывал, понятно?! Любые похожие строки — чистое совпадение, и нечего тут подозревать. <span class=\"kao\">(눈_눈)</span>"
+      }
+    },
+    {
+      q: "Как делались фразы персонажей?",
+      neutral: {
+        s: ["Открываю блок реплик персонажей", "Смотрю на отличия от оригинала"],
+        a: "В основном вручную — местами вообще без дословного перевода английских реплик. Часть фраз придумывалась заново, главное — чтобы они подходили по тону к оригиналу и не выбивались."
+      },
+      friendly: {
+        s: ["Листаю реплики Экспи, Милки и Дюна", "О, там много ручной работы!"],
+        a: "Почти всё написано вручную, а местами даже без дословного перевода английского! Некоторые реплики придумывались заново с нуля — главное, чтобы они идеально попадали в характер и тон оригинала."
+      },
+      tsundere: {
+        s: ["Листаю реплики персонажей", "Ладно, тут правда постарались"],
+        a: "В основном вручную, причём местами без дословного перевода с английского! Часть фраз вообще придумывалась заново, чтобы звучало живо и попадало в тон оригинала — а не как деревянный учебник. <span class=\"kao\">(*￣з￣)</span>"
+      }
+    },
+    {
+      q: "Почему в игре перемешаны «вы» и «ты»?",
+      neutral: {
+        s: ["Смотрю правила стиля", "Разделяю интерфейс и описания"],
+        a: "Это разделение было с самого начала: описания и реплики идут на «ты», чтобы скрестить игрока с персонажем и дать ощущение ответственности (поэтому Экспи единственный обращается к игроку напрямую). А интерфейс — чип здоровья, подсказки мини-игр и прочее — видит сам персонаж, поэтому там сухой корпоративный тон на «вы»."
+      },
+      friendly: {
+        s: ["Открываю заметку про «вы» и «ты»", "Классная задумка!"],
+        a: "Так задумано с самого начала! Описания и реплики обращаются на «ты», чтобы игрок чувствовал единение с персонажем и брал ответственность на себя — поэтому Экспи единственный говорит с игроком напрямую. А интерфейс (чип здоровья, подсказки в мини-играх) — это то, что видит сам персонаж, поэтому он сухой корпоративный и на «вы»."
+      },
+      tsundere: {
+        s: ["Вздыхаю", "Открываю памятку по стилю", "Разжёвываю"],
+        a: "Не перемешаны, а разделены с умом! Описания и реплики на «ты», чтобы скрестить игрока с персонажем — поэтому Экспи единственный обращается к игроку напрямую. А меню чипа здоровья и подсказки мини-игр видит сам персонаж, там сухой корпоративный тон на «вы». Теперь понятно? <span class=\"kao\">(｀・ω・´)</span>"
+      }
+    },
+    {
+      q: "Почему «ФлексиГласс», а не «Оргстекло» или «Гибкое стекло»?",
+      neutral: {
+        s: ["Открываю описание flexiglass", "Читаю: «из химически обработанного пластика»", "Стекло отпадает"],
+        a: "Само описание предмета отсекает и «Гибкое стекло», и «Оргстекло»: <i>«Тонкий лист гибкого прозрачного материала из химически обработанного пластика. Идёт в крафт.»</i> А «Плексиглас» просто звучит так себе — поэтому остался <b>ФлексиГласс</b>."
+      },
+      friendly: {
+        s: ["Ищу описание предмета в игре", "Ага, там пластик!"],
+        a: "Всё просто: само описание в игре говорит <i>«Тонкий лист гибкого прозрачного материала из химически обработанного пластика»</i> — это сразу отсекает и оргстекло, и гибкое стекло! А «Плексиглас» показался не очень удачным на слух, так что вышел <b>ФлексиГласс</b>."
+      },
+      tsundere: {
+        s: ["Тычу в описание предмета", "Читаю вслух слово «пластик»", "Вопросы ещё есть?"],
+        a: "Потому что описание читать надо! Там чёрным по белому: <i>«из химически обработанного пластика»</i> — какие тебе «Гибкое стекло» и «Оргстекло»?! А «Плексиглас» вообще звучит так себе. Вот и стал <b>ФлексиГласс</b>. <span class=\"kao\">(￣ー￣;)</span>"
+      }
+    },
+    {
+      q: "Почему «Алкоголь», а не «Спирт»?",
+      neutral: {
+        s: [
+          "Беру полную бутылку алкоголя из игры",
+          "Смотрю состав: 160 антисептика и 280 воды",
+          "Перевожу антисептик в спирт и считаю крепость: выходит около 36–40 градусов",
+          "Замечаю, что 160 + 280 = 440 при бутылке на 400 мл (единиц измерения нет)"
+        ],
+        a: "Потому что так надо. Если условно пересчитать состав полной бутылки из игры (160 антисептика и 280 воды), получается напиток крепостью около 36–40 градусов — до этилового или медицинского спирта не дотягивает. Правда, единиц измерения в составе нет, а 160 + 280 = 440 в бутылку на 400 мл вообще не влезает, так что факт про градус почти ничем не подкреплён."
+      },
+      friendly: {
+        s: [
+          "Достаю из игры полную бутылку алкоголя",
+          "Считаю состав: 160 антисептика и 280 воды",
+          "Перевожу антисептик в спирт — выходит примерно 36–40 градусов!",
+          "Ой, 160 + 280 = 440, а сама бутылка всего 400 мл…"
+        ],
+        a: "Потому что так надо! Ну и если условно посчитать состав бутылки в игре (160 антисептика и 280 воды), выходит что-то около 36–40 градусов — на медицинский спирт это явно не тянет. Хотя единиц измерения там нет, да и 440 в бутылку на 400 мл никак не помещается, так что это почти ничем не подкреплённый забавный расчёт!"
+      },
+      tsundere: {
+        s: [
+          "Хватаю полную бутылку алкоголя из игры",
+          "Считаю состав: 160 антисептика и 280 воды",
+          "Перевожу в крепость: ~36–40 градусов, какой ещё медицинский спирт?!",
+          "Погоди… 160 + 280 = 440 при бутылке на 400 мл?! Ладно, проехали"
+        ],
+        a: "Потому что так надо, ясно?! Возьми состав полной бутылки: 160 антисептика и 280 воды — в пересчёте выходит около 36–40 градусов, до медицинского спирта там далеко. …Правда, единицы измерения не указаны, а 440 в бутылку на 400 мл вообще никак не сходится, так что факт почти ничем не подкреплён, но всё равно не «Спирт»! <span class=\"kao\">(；´Д｀)</span>"
+      }
+    },
+    {
+      q: "Почему не переведены заголовки UNI-HEALTH и часть интерфейса?",
+      neutral: {
+        s: ["Проверяю ключи в RU.json", "Заголовков там нет"],
+        a: "Эти надписи и шрифты не входят в файл локализации <code>RU.json</code>. Возможно, в будущем интерфейс будет переведён отдельно через мод."
+      },
+      friendly: {
+        s: ["Заглядываю внутрь RU.json", "Ой, игра держит это отдельно"],
+        a: "Эти строки и шрифты просто не лежат в файле локализации <code>RU.json</code>, поэтому одним файлом их не достать. Возможно, в будущем интерфейс удастся перевести отдельно через мод!"
+      },
+      tsundere: {
+        s: ["Перерываю весь RU.json", "Нет их там, хоть об стенку бейся"],
+        a: "Потому что их просто нет в файле локализации <code>RU.json</code> — они зашиты внутри самой игры! Возможно, когда-нибудь интерфейс переведут отдельно модом, а пока терпи. <span class=\"kao\">( ˘︹˘ )</span>"
+      }
+    }
+  ];
+
+  let syncChatTone = () => {};
+  (function () {
+    const root = $("chat"), log = $("chatLog"), ask = $("chatAsk"), body = $("chatBody"), empty = $("chatEmpty");
+    const status = $("chatStatus"), field = $("chatField"), send = $("chatSend");
+    if (!root || !log || !ask) return;
+    let left = FAQ.slice(), busy = false, ended = false;
+    const mk = (tag, cls) => { const el = document.createElement(tag); el.className = cls; return el; };
+    const toEnd = (smooth) => body.scrollTo({ top: body.scrollHeight, behavior: smooth && !calm() ? "smooth" : "auto" });
+    const setStatus = (t, on) => { status.textContent = t; status.classList.toggle("busy", !!on); };
+
+    const fade = () => ask.classList.toggle("more", ask.scrollTop + ask.clientHeight < ask.scrollHeight - 2);
+    ask.addEventListener("scroll", fade);
+    window.addEventListener("resize", fade);
+    try { new ResizeObserver(fade).observe(ask); } catch (e) {}
+
+    syncChatTone = () => {
+      const tn = curTone();
+      const ep = empty.querySelector("p");
+      if (ep) ep.textContent = tn.empty;
+      if (!busy) setStatus(tn.online, false);
+      field.placeholder = left.length ? tn.ph : tn.donePh;
+    };
+
+    function buttons() {
+      const tn = curTone();
+      ask.textContent = "";
+      left.forEach((item) => {
+        const b = mk("button", "ask-q");
+        b.type = "button";
+        b.textContent = item.q;
+        b.disabled = busy;
+        b.onclick = () => askQ(item);
+        ask.appendChild(b);
+      });
+      field.placeholder = left.length ? tn.ph : tn.donePh;
+      fade();
+    }
+
+    function typeInput(text, cb) {
+      if (calm()) { field.value = text; send.classList.add("on"); return setTimeout(cb, 0); }
+      let i = 0;
+      const per = Math.max(8, Math.min(24, 650 / text.length));
+      const step = () => {
+        field.value = text.slice(0, ++i);
+        if (i < text.length) return setTimeout(step, per);
+        send.classList.add("on");
+        setTimeout(() => {
+          send.classList.add("go");
+          setTimeout(() => { send.classList.remove("go"); cb(); }, 140);
+        }, 220);
+      };
+      step();
+    }
+
+    function typeAnswer(p, htmlText, done) {
+      p.innerHTML = htmlText;
+      if (calm()) { toEnd(); return done(); }
+      const nodes = [], tw = document.createTreeWalker(p, NodeFilter.SHOW_TEXT);
+      while (tw.nextNode()) nodes.push(tw.currentNode);
+      const full = nodes.map(n => n.data);
+      nodes.forEach(n => { n.data = ""; });
+      const caret = mk("span", "chat-caret");
+      caret.setAttribute("aria-hidden", "true");
+      p.appendChild(caret);
+      let ni = 0, ci = 0, t = 0, over = false;
+      const end = () => {
+        if (over) return;
+        over = true;
+        clearTimeout(t);
+        nodes.forEach((n, k) => { n.data = full[k]; });
+        caret.remove();
+        p.removeEventListener("click", end);
+        toEnd();
+        done();
+      };
+      p.addEventListener("click", end);
+      const step = () => {
+        while (ni < nodes.length && ci >= full[ni].length) { ni++; ci = 0; }
+        if (ni >= nodes.length) return end();
+        ci++;
+        nodes[ni].data = full[ni].slice(0, ci);
+        if (ci % 12 === 0) toEnd();
+        t = setTimeout(step, ".,!?…:—".includes(full[ni][ci - 1]) ? 130 : 18);
+      };
+      t = setTimeout(step, 150);
+    }
+
+    function reply(entry, done) {
+      const tn = curTone();
+      const pack = entry[state.tone] || entry.neutral || entry;
+      const steps = typeof pack.s === "function" ? pack.s() : pack.s;
+      const bot = mk("div", "msg-bot"), ava = mk("span", "cw-ava sm"), col = mk("div", "msg-col"), name = mk("span", "msg-name");
+      const think = mk("div", "msg-think live"), txt = mk("span", "txt");
+      ava.setAttribute("aria-hidden", "true");
+      ava.setAttribute("data-ava", "");
+      ava.innerHTML = pageMascotSVG("happy", tok("--ink", "#3b2830"), tok("--surface", "#faeaee"), tok("--accent", "#b5436a"));
+      name.textContent = "Листок";
+      think.appendChild(txt);
+      col.append(name, think);
+      bot.append(ava, col);
+      log.appendChild(bot);
+      toEnd(true);
+      setStatus(tn.thinking, true);
+      const fold = () => {
+        const btn = mk("button", "msg-think");
+        btn.type = "button";
+        btn.setAttribute("aria-expanded", "false");
+        const bt = mk("span", "txt");
+        bt.textContent = tn.fold(steps.length);
+        const chev = mk("span", "chev");
+        chev.textContent = "▸";
+        chev.setAttribute("aria-hidden", "true");
+        btn.append(bt, chev);
+        const ol = mk("ol", "msg-steps");
+        ol.hidden = true;
+        steps.forEach((s) => { const li = document.createElement("li"); li.textContent = s; ol.appendChild(li); });
+        btn.onclick = () => { ol.hidden = !ol.hidden; btn.setAttribute("aria-expanded", ol.hidden ? "false" : "true"); };
+        const p = mk("p", "msg-text");
+        think.replaceWith(btn);
+        btn.after(ol);
+        ol.after(p);
+        setStatus(tn.typing, true);
+        typeAnswer(p, pack.a, () => { setStatus(curTone().online); done(); });
+      };
+      if (calm()) return fold();
+      let i = 0;
+      const next = () => {
+        if (i >= steps.length) return fold();
+        txt.textContent = steps[i++];
+        setTimeout(next, 820);
+      };
+      next();
+    }
+
+    function askQ(item) {
+      if (busy) return;
+      busy = true;
+      field.readOnly = true;
+      const kb = document.activeElement && document.activeElement.classList.contains("ask-q");
+      left = left.filter(x => x !== item);
+      buttons();
+      typeInput(item.q, () => {
+        field.value = "";
+        field.readOnly = false;
+        send.classList.remove("on");
+        empty.hidden = true;
+        const me = mk("div", "msg-me");
+        me.textContent = item.q;
+        log.appendChild(me);
+        toEnd(true);
+        const after = () => {
+          busy = false;
+          buttons();
+          if (kb && ask.firstChild) { try { ask.firstChild.focus({ preventScroll: true }); } catch (e) {} }
+        };
+        reply(item, () => {
+          if (!left.length && !ended) { ended = true; return reply(curTone().ended, after); }
+          after();
+        });
+      });
+    }
+
+    const syncSend = () => send.classList.toggle("on", !busy && field.value.trim() !== "");
+    field.addEventListener("input", syncSend);
+    field.addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); sendFree(); } });
+    send.addEventListener("click", () => sendFree());
+
+    function sendFree() {
+      const text = field.value.trim();
+      if (busy || !text) return;
+      const tn = curTone();
+      busy = true;
+      field.value = "";
+      field.readOnly = true;
+      syncSend();
+      buttons();
+      empty.hidden = true;
+      const me = mk("div", "msg-me");
+      me.textContent = text;
+      log.appendChild(me);
+      toEnd(true);
+      reply({ s: tn.free.s, a: tn.free.a }, () => {
+        setStatus(tn.offline, true);
+        setTimeout(() => sadCrash({
+          codes: "0000003F\n0000ЧТО?",
+          note: tn.free.note,
+          toast: tn.free.toast,
+          onRestart: resetChat
+        }), calm() ? 300 : 700);
+      });
+    }
+
+    function resetChat() {
+      log.textContent = "";
+      left = FAQ.slice();
+      ended = false;
+      busy = false;
+      empty.hidden = false;
+      field.readOnly = false;
+      field.value = "";
+      syncChatTone();
+      buttons();
+      syncSend();
+    }
+
+    syncChatTone();
+    buttons();
+  })();
+
+  /* =========================================================================
+     Окно настроек (характер Листка + эффект кнопки «Цундере», шрифт, опции)
+     ========================================================================= */
+  (function () {
+    const modal = $("settingsModal"), openBtn = $("settingsBtn"), closeBtn = $("setClose");
+    const toneBtns = Array.from(document.querySelectorAll("[data-tone-opt]"));
+    const fontBtns = Array.from(document.querySelectorAll("[data-font-opt]"));
+    const tsunBtn = $("toneTsun"), tsunNote = $("tsunNote");
+    const skipChk = $("setSkipBoot"), calmChk = $("setCalm");
+    if (!modal || !openBtn) return;
+
+    const modalBox = modal.querySelector(".modal-box");
+    let dodges = 0, curTx = 0, curTy = 0, dodgeLockUntil = 0;
+    const DODGE_LINES = [
+      "Эй, не наводись! (；￣Д￣)",
+      "Я сказала — не трогай! (╬ Ò﹏Ó)"
+    ];
+
+    function resetTsunBtn() {
+      dodges = 0;
+      curTx = 0;
+      curTy = 0;
+      dodgeLockUntil = 0;
+      tsunBtn.style.transform = "";
+      tsunBtn.classList.remove("shiver");
+      tsunNote.textContent = state.tone === "tsundere" ? "…Ладно, сам напросился. (・へ・)" : "";
+    }
+
+    function applyPrefs() {
+      if (state.font === "comic") document.documentElement.dataset.font = "comic";
+      else delete document.documentElement.dataset.font;
+      if (state.calm) document.documentElement.dataset.calm = "1";
+      else delete document.documentElement.dataset.calm;
+      toneBtns.forEach(b => b.setAttribute("aria-pressed", b.dataset.toneOpt === state.tone ? "true" : "false"));
+      fontBtns.forEach(b => b.setAttribute("aria-pressed", b.dataset.fontOpt === state.font ? "true" : "false"));
+      skipChk.checked = !!state.skipBoot;
+      calmChk.checked = !!state.calm;
+      syncChatTone();
+      moveInk();
+    }
+
+    function pickAwaySpot(mx, my) {
+      const br = tsunBtn.getBoundingClientRect();
+      const box = modalBox.getBoundingClientRect();
+      const restL = br.left - curTx, restR = br.right - curTx;
+      const restT = br.top - curTy, restB = br.bottom - curTy;
+      const minTx = (box.left + 12) - restL;
+      const maxTx = (box.right - 12) - restR;
+      const minTy = (box.top + 52) - restT;
+      const maxTy = (box.bottom - 12) - restB;
+      const clamp = (v, lo, hi) => lo > hi ? 0 : Math.max(lo, Math.min(hi, v));
+
+      const cx = (br.left + br.right) / 2, cy = (br.top + br.bottom) / 2;
+      let vx = cx - mx, vy = cy - my;
+      const len = Math.hypot(vx, vy) || 1;
+      vx /= len; vy /= len;
+
+      const cands = [
+        [curTx + vx * 95, curTy + vy * 55],
+        [curTx + vx * 130, curTy + vy * 80],
+        [curTx - vx * 120, curTy + 60],
+        [minTx, maxTy], [maxTx, maxTy], [minTx, minTy], [maxTx, minTy],
+        [(minTx + maxTx) / 2, maxTy]
+      ].map(([x, y]) => [clamp(x, minTx, maxTx), clamp(y, minTy, maxTy)]);
+
+      const clearance = (tx, ty) => {
+        const l = restL + tx, r = restR + tx, t = restT + ty, b = restB + ty;
+        const dx = mx < l ? l - mx : (mx > r ? mx - r : -Math.min(mx - l, r - mx));
+        const dy = my < t ? t - my : (my > b ? my - b : -Math.min(my - t, b - my));
+        return (dx > 0 || dy > 0) ? Math.hypot(Math.max(0, dx), Math.max(0, dy)) : Math.max(dx, dy);
+      };
+
+      // Выбираем точку, гарантированно не перекрывающую курсор (зазор >= 24px), или самую далёкую от него
+      let best = cands[0], bestClear = -1e9;
+      for (const [tx, ty] of cands) {
+        const cl = clearance(tx, ty);
+        const moved = Math.hypot(tx - curTx, ty - curTy);
+        if (cl >= 24 && moved >= 35) return [tx, ty];
+        if (cl > bestClear) { bestClear = cl; best = [tx, ty]; }
+      }
+      return best;
+    }
+
+    tsunBtn.addEventListener("pointerenter", (e) => {
+      if (e.pointerType !== "mouse" || state.tone === "tsundere" || calm()) return;
+      if (performance.now() < dodgeLockUntil) return;
+      if (dodges < DODGE_LINES.length) {
+        const [tx, ty] = pickAwaySpot(e.clientX, e.clientY);
+        const rot = (tx >= curTx ? 1 : -1) * (5 + dodges * 2);
+        curTx = tx;
+        curTy = ty;
+        dodgeLockUntil = performance.now() + 360;
+        tsunBtn.style.transform = "translate(" + Math.round(tx) + "px," + Math.round(ty) + "px) rotate(" + rot + "deg)";
+        tsunNote.textContent = DODGE_LINES[dodges++];
+      } else {
+        curTx = 0;
+        curTy = 0;
+        dodgeLockUntil = performance.now() + 360;
+        tsunBtn.style.transform = "";
+        tsunBtn.classList.add("shiver");
+        tsunNote.textContent = "…Ладно, жми уже, раз такой упёртый! (￣^￣)";
+      }
+    });
+    tsunBtn.addEventListener("pointerleave", () => {
+      if (dodges >= DODGE_LINES.length) tsunBtn.classList.remove("shiver");
+    });
+
+    toneBtns.forEach((b) => {
+      b.onclick = () => {
+        state.tone = b.dataset.toneOpt;
+        save();
+        applyPrefs();
+        curTx = 0;
+        curTy = 0;
+        tsunBtn.style.transform = "";
+        tsunBtn.classList.remove("shiver");
+        if (state.tone === "tsundere") {
+          tsunNote.textContent = "Доволен? Только не жди, что я буду вежливой. (ᓀ‸ᓂ)";
+          if (!calm()) {
+            tsunBtn.classList.add("shiver");
+            setTimeout(() => tsunBtn.classList.remove("shiver"), 650);
+          }
+        } else if (state.tone === "friendly") {
+          tsunNote.textContent = "Ура, будем дружить!";
+        } else {
+          tsunNote.textContent = "";
+        }
+      };
+    });
+
+    fontBtns.forEach((b) => {
+      b.onclick = () => {
+        state.font = b.dataset.fontOpt;
+        save();
+        applyPrefs();
+      };
+    });
+    skipChk.onchange = () => { state.skipBoot = skipChk.checked; save(); };
+    calmChk.onchange = () => { state.calm = calmChk.checked; save(); applyPrefs(); };
+
+    function openSet() {
+      applyPrefs();
+      resetTsunBtn();
+      modal.hidden = false;
+      closeBtn.focus({ preventScroll: true });
+    }
+    function closeSet() {
+      modal.hidden = true;
+      openBtn.focus({ preventScroll: true });
+    }
+    openBtn.onclick = openSet;
+    closeBtn.onclick = closeSet;
+    modal.addEventListener("click", (e) => { if (e.target === modal) closeSet(); });
+    modal.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") { e.preventDefault(); closeSet(); return; }
+      if (e.key !== "Tab") return;
+      const focusable = Array.from(modal.querySelectorAll("button, input")).filter(x => !x.hidden && !x.disabled);
+      const idx = focusable.indexOf(document.activeElement);
+      e.preventDefault();
+      focusable[(idx + (e.shiftKey ? -1 : 1) + focusable.length) % focusable.length].focus();
+    });
+
+    applyPrefs();
+  })();
+
+  /* =========================================================================
+     Секреты страницы
+     ========================================================================= */
+  let pokeCount = 0, pokeTimer = 0;
+  $("brandIcon").onclick = () => {
+    pokeCount++;
+    clearTimeout(pokeTimer);
+    pokeTimer = setTimeout(() => { pokeCount = 0; }, 2200);
+    if (pokeCount === 5) showToast("Хватит тыкать в листок.", "Листок");
+    if (pokeCount >= 10) {
+      pokeCount = 0;
+      sadCrash({
+        codes: "0000000A\n0000ПОК!",
+        note: "ты дотыкался до краша.",
+        toast: "Я же предупреждал: не тыкай в листок."
+      });
+    }
+  };
+
+  let authorPokes = 0, authorT = 0;
+  const authorEl = $("authorMark");
+  if (authorEl) {
+    authorEl.addEventListener("click", () => {
+      authorPokes++;
+      clearTimeout(authorT);
+      authorT = setTimeout(() => { authorPokes = 0; }, 2500);
+      if (authorPokes >= 5) {
+        authorPokes = 0;
+        showToast("Да, это я. Перевод сам себя не скачает.", "Огурец");
+      }
+    });
+  }
+
+  function cucumberRain() {
+    showToast("Огуречный протокол активирован.", "CU RU");
+    if (calm()) return;
+    const svg = '<svg viewBox="0 0 16 16" shape-rendering="crispEdges"><rect x="6" y="2" width="4" height="12" fill="#2f7d32"/><rect x="5" y="4" width="6" height="8" fill="#43a047"/><rect x="6" y="5" width="1" height="1" fill="#81c784"/><rect x="9" y="8" width="1" height="1" fill="#81c784"/><rect x="7" y="11" width="1" height="1" fill="#81c784"/><rect x="7" y="1" width="2" height="1" fill="#1b5e20"/></svg>';
+    for (let i = 0; i < 18; i++) {
+      const el = document.createElement("div");
+      el.className = "cuc-drop";
+      el.innerHTML = svg;
+      el.style.left = (Math.random() * 94 + 2).toFixed(1) + "vw";
+      el.style.setProperty("--dur", (1.8 + Math.random() * 1.4).toFixed(2) + "s");
+      el.style.setProperty("--rot", (Math.random() < .5 ? -1 : 1) * (160 + Math.floor(Math.random() * 240)) + "deg");
+      el.style.animationDelay = (Math.random() * 0.65).toFixed(2) + "s";
+      document.body.appendChild(el);
+      setTimeout(() => el.remove(), 4000);
+    }
+  }
+  const KONAMI = ["ArrowUp","ArrowUp","ArrowDown","ArrowDown","ArrowLeft","ArrowRight","ArrowLeft","ArrowRight","b","a"];
+  let kIdx = 0, wordBuf = "";
+  document.addEventListener("keydown", (e) => {
+    const tag = (e.target && e.target.tagName) || "";
+    if (tag === "INPUT" || tag === "TEXTAREA") return;
+    const key = e.key.length === 1 ? e.key.toLowerCase() : e.key;
+    kIdx = (key === KONAMI[kIdx]) ? kIdx + 1 : (key === KONAMI[0] ? 1 : 0);
+    if (kIdx === KONAMI.length) { kIdx = 0; cucumberRain(); }
+    if (e.key.length === 1) {
+      wordBuf = (wordBuf + e.key.toLowerCase()).slice(-10);
+      if (wordBuf.endsWith("огурец") || wordBuf.endsWith("ogurets")) {
+        wordBuf = "";
+        cucumberRain();
+      }
+    }
+  });
+
+  let awaySince = document.hidden ? Date.now() : 0, lastAwayToast = 0;
+  document.addEventListener("visibilitychange", () => {
+    const now = Date.now();
+    if (document.hidden) { awaySince = now; return; }
+    if (awaySince && now - awaySince >= 8 * 60 * 1000 && now - lastAwayToast > 60000) {
+      lastAwayToast = now;
+      const hr = new Date().getHours();
+      showToast(
+        hr < 5 ? "Глубокая ночь, а ты всё ещё читаешь архив. Спи давай." : "Снова тут? Архив никуда не убегал.",
+        "Листок"
+      );
+    }
+    awaySince = 0;
+  });
+
+  /* =========================================================================
+     Экран загрузки с дискетой (перетаскивание + срез в щели + звук)
+     ========================================================================= */
+  function rebootScreen(onDone) {
+    if (!BOOT_TPL || document.querySelector(".boot")) return false;
+    const ov = BOOT_TPL.cloneNode(true);
+    document.body.appendChild(ov);
+    document.body.classList.add("booting");
+    runBoot(ov, onDone);
+    return true;
+  }
+
+  function runBoot(ov, onDone) {
+    const q = (s) => ov.querySelector(s);
+    const disk = q(".boot-disk"), drive = q(".boot-drive"), icon = q(".boot-icon");
+    const title = q(".boot-title"), slot = q(".boot-slot"), skip = q(".boot-skip");
+    const face = (mood) => {
+      icon.innerHTML = pageMascotSVG(
+        mood,
+        tok("--ink", "#3b2830"),
+        tok("--surface", "#faeaee"),
+        mood === "happy" ? tok("--accent", "#b5436a") : null
+      );
+    };
+    let phase = "idle", dx = 0, dy = 0, sx = 0, sy = 0, pid = null, gone = false, misses = 0;
+    face("sleep");
+
+    const place = () => { disk.style.transform = "translate(" + dx + "px, " + dy + "px)"; };
+    const isNear = () => {
+      const d = disk.getBoundingClientRect(), r = drive.getBoundingClientRect(), cx = d.left + d.width / 2;
+      return cx > r.left - 24 && cx < r.right + 24 && d.top < r.bottom + 30 && d.bottom > r.top;
+    };
+
+    disk.addEventListener("pointerdown", (e) => {
+      if (phase !== "idle" || (e.pointerType === "mouse" && e.button !== 0)) return;
+      e.preventDefault();
+      getAudio();
+      phase = "drag";
+      pid = e.pointerId;
+      try { disk.setPointerCapture(pid); } catch (er) {}
+      disk.classList.remove("back");
+      disk.classList.add("drag");
+      sx = e.clientX - dx;
+      sy = e.clientY - dy;
+    });
+    disk.addEventListener("pointermove", (e) => {
+      if (phase !== "drag" || e.pointerId !== pid) return;
+      dx = e.clientX - sx;
+      dy = e.clientY - sy;
+      place();
+      drive.classList.toggle("near", isNear());
+    });
+    const drop = (e, ok) => {
+      if (phase !== "drag" || e.pointerId !== pid) return;
+      disk.classList.remove("drag");
+      drive.classList.remove("near");
+      if (ok && isNear()) return insert();
+      const moved = Math.hypot(dx, dy);
+      phase = "idle";
+      disk.classList.add("back");
+      dx = 0; dy = 0;
+      place();
+      if (ok && moved > 36) {
+        misses++;
+        if (misses === 4) title.textContent = "Дисковод выше. Не промахивайся.";
+        else if (misses >= 7) {
+          title.textContent = "Ладно, сам вставлю.";
+          setTimeout(() => { if (phase === "idle" && !gone) insert(); }, 450);
+        }
+      }
+    };
+    disk.addEventListener("pointerup", (e) => drop(e, true));
+    disk.addEventListener("pointercancel", (e) => drop(e, false));
+    disk.addEventListener("keydown", (e) => {
+      if (phase === "idle" && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); getAudio(); insert(); }
+    });
+    if (skip) skip.onclick = () => leave();
+
+    function insert() {
+      phase = "in";
+      disk.classList.remove("back");
+      disk.classList.add("in");
+      getAudio();
+      const d = disk.getBoundingClientRect(), s = slot.getBoundingClientRect(), H = d.height;
+      const tx = dx + (s.left + s.width / 2) - (d.left + d.width / 2);
+      const ty = dy + (s.top + s.height / 2) - d.top;
+      if (calm()) { disk.style.visibility = "hidden"; return wake(); }
+      const tr = (a, b) => "translate(" + a + "px, " + b + "px)";
+      const clip = (v) => { disk.style.clipPath = v; disk.style.webkitClipPath = v; };
+      const run = (ms, ease, f, end) => {
+        const t0 = performance.now();
+        const tick = (now) => {
+          const p = Math.min(1, (now - t0) / ms);
+          f(ease(p));
+          if (p < 1) requestAnimationFrame(tick); else end();
+        };
+        requestAnimationFrame(tick);
+      };
+      const out3 = (p) => 1 - Math.pow(1 - p, 3);
+      const in3 = (p) => p * p * p;
+      run(Math.min(420, 140 + Math.hypot(tx - dx, ty - dy) * 0.5), out3, (p) => {
+        disk.style.transform = tr(dx + (tx - dx) * p, dy + (ty - dy) * p);
+      }, () => {
+        run(360, in3, (p) => {
+          disk.style.transform = tr(tx, ty - H * p);
+          clip("inset(" + (H * p).toFixed(2) + "px 0px 0px 0px)");
+        }, () => {
+          disk.style.visibility = "hidden";
+          wake();
+        });
+      });
+    }
+
+    function wake() {
+      if (gone) return;
+      phase = "awake";
+      ov.classList.add("awake");
+      drive.classList.add("on");
+      face("happy");
+      title.textContent = "Загрузка…";
+      chime();
+      setTimeout(leave, calm() ? 900 : 1500);
+    }
+
+    function leave() {
+      if (gone) return;
+      gone = true;
+      document.removeEventListener("keydown", key, true);
+      document.body.classList.remove("booting");
+      if (onDone) setTimeout(onDone, calm() ? 0 : 350);
+      else if (new Date().getHours() < 5) {
+        let seen = false;
+        try { seen = !!sessionStorage.getItem("cu-ru-night"); if (!seen) sessionStorage.setItem("cu-ru-night", "1"); } catch (e) {}
+        if (!seen) setTimeout(() => showToast("Глубокая ночь, а ты листаешь архив перевода. Спи давай.", "Листок"), 900);
+      }
+      if (calm() || !ov.animate) { ov.remove(); return; }
+      ov.classList.add("out");
+      setTimeout(() => ov.remove(), 520);
+      const m = document.querySelector("main");
+      if (m && m.animate) m.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 480, easing: "ease-out" });
+    }
+
+    const key = (e) => {
+      if (gone) return;
+      if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); leave(); }
+      else if (e.key === "Tab") { e.preventDefault(); if (phase === "idle") disk.focus(); }
+    };
+    document.addEventListener("keydown", key, true);
+  }
+
+  applyTheme();
+  window.__cuBoot = true;
+  if ($("boot")) runBoot($("boot")); else document.body.classList.remove("booting");
+})();
+</script>
+</body>
+</html>
