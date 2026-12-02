@@ -1985,17 +1985,17 @@
       neutral: {
         ok: "Голос учтён.",
         dup: "С этого IP в этом опросе уже голосовали.",
-        err: "Не удалось отправить голос. Попробуй ещё раз чуть позже."
+        err: "Не удалось отправить голос. Если включён VPN — отключи его (сервер в РФ) и попробуй ещё раз."
       },
       friendly: {
         ok: "Голос записан, спасибо за участие!",
         dup: "Похоже, с этого адреса здесь уже голосовали — обновил результаты!",
-        err: "Ой, сервер не ответил — попробуй нажать чуть позже!"
+        err: "Ой, сервер не ответил — если включён VPN, попробуй на секунду выключить его и нажать ещё раз!"
       },
       tsundere: {
         ok: "Ладно, записала твой голос. Не благодари. (￣^￣)",
         dup: "Эй, с этого IP тут уже голосовали! Не жульничай! (｀へ´)",
-        err: "Сервер не ответил! Попробуй ещё раз чуть позже, ладно? (・_・;)"
+        err: "Сервер не ответил! Если сидишь с VPN — выключи его на секунду и ткни ещё раз, ясно? (・_・;)"
       }
     };
     const pMsg = (k) => (POLL_MSG[state.tone] || POLL_MSG.neutral)[k];
@@ -2003,9 +2003,9 @@
     let loaded = false, loading = false, lastData = null;
     const busy = {};
 
-    function fetchJson(opts) {
+    function fetchOnce(opts, timeoutMs) {
       const ctrl = typeof AbortController === "function" ? new AbortController() : null;
-      const timer = ctrl ? setTimeout(() => ctrl.abort(), 14000) : 0;
+      const timer = ctrl ? setTimeout(() => ctrl.abort(), timeoutMs || 7000) : 0;
       const cfg = Object.assign({ cache: "no-store" }, opts || {});
       if (ctrl) cfg.signal = ctrl.signal;
       return fetch(POLL_API, cfg).then(async (res) => {
@@ -2017,6 +2017,19 @@
         clearTimeout(timer);
         throw err;
       });
+    }
+
+    async function fetchJson(opts, retries) {
+      const left = typeof retries === "number" ? retries : 1;
+      try {
+        return await fetchOnce(opts, 7000);
+      } catch (err) {
+        if (left > 0) {
+          await new Promise((r) => setTimeout(r, 350));
+          return fetchJson(opts, left - 1);
+        }
+        throw err;
+      }
     }
 
     function render(data) {
@@ -2061,12 +2074,12 @@
     }
 
     function setOffline(reason) {
-      if (statusPill) statusPill.textContent = "нет связи · нажми ↻";
+      if (statusPill) statusPill.textContent = "нет связи · проверь VPN и нажми ↻";
       if (lastData) return;
       cards.forEach((card) => {
         const statEl = card.querySelector(".poll-stat");
         const totalEl = card.querySelector(".poll-total");
-        if (statEl) statEl.textContent = reason || "Не удалось загрузить голоса. Нажми ↻ сверху.";
+        if (statEl) statEl.textContent = reason || "Нет связи с сервером. Если включён VPN — отключи его (сервер в РФ) и нажми ↻ сверху.";
         if (totalEl) totalEl.textContent = "";
         card.querySelectorAll("button[data-choice]").forEach((btn) => { btn.disabled = true; });
       });
@@ -2078,7 +2091,7 @@
       if (statusPill) statusPill.textContent = "обновление…";
       if (refreshBtn) refreshBtn.disabled = true;
       try {
-        const r = await fetchJson({ method: "GET" });
+        const r = await fetchJson({ method: "GET" }, 1);
         if (r.ok && r.data && r.data.polls) {
           loaded = true;
           render(r.data);
@@ -2086,7 +2099,7 @@
           setOffline("Сервер вернул ошибку (" + r.status + "). Нажми ↻ сверху.");
         }
       } catch (e) {
-        setOffline("Не удалось достучаться до сервера. Нажми ↻ сверху.");
+        setOffline("Нет связи с сервером. Если включён VPN — отключи его (сервер в РФ) и нажми ↻ сверху.");
       } finally {
         loading = false;
         if (refreshBtn) refreshBtn.disabled = false;
