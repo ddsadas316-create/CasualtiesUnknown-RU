@@ -1976,10 +1976,20 @@
      ========================================================================= */
   (function () {
     const POLL_API = "https://functions.yandexcloud.net/d4ebr5qd9i169gbvof86";
+    const VOTE_STORE = "cu-ru-votes-v1";
     const cards = Array.from(document.querySelectorAll("#panelPolls [data-poll-id]"));
     const statusPill = $("pollStatusPill");
     const refreshBtn = $("pollRefresh");
     if (!cards.length) return;
+
+    let localVotes = {};
+    try {
+      const savedVotes = JSON.parse(localStorage.getItem(VOTE_STORE) || "null");
+      if (savedVotes && typeof savedVotes === "object") localVotes = savedVotes;
+    } catch (e) {}
+    function saveVotes() {
+      try { localStorage.setItem(VOTE_STORE, JSON.stringify(localVotes)); } catch (e) {}
+    }
 
     const POLL_MSG = {
       neutral: {
@@ -2002,15 +2012,6 @@
 
     let loaded = false, loading = false, lastData = null;
     const busy = {};
-    const VOTE_KEY = "cu-ru-votes-v1";
-    let localVotes = {};
-    try {
-      const sv = JSON.parse(localStorage.getItem(VOTE_KEY) || "null");
-      if (sv && typeof sv === "object") localVotes = sv;
-    } catch (e) {}
-    function saveLocalVotes() {
-      try { localStorage.setItem(VOTE_KEY, JSON.stringify(localVotes)); } catch (e) {}
-    }
 
     function fetchOnce(opts, timeoutMs) {
       const ctrl = typeof AbortController === "function" ? new AbortController() : null;
@@ -2045,7 +2046,14 @@
       lastData = data;
       const polls = (data && data.polls) || {};
       const mine = (data && data.my_votes) || {};
-      let localChanged = false;
+      let dirty = false;
+      Object.keys(mine).forEach((k) => {
+        if ((mine[k] === "yes" || mine[k] === "no") && localVotes[k] !== mine[k]) {
+          localVotes[k] = mine[k];
+          dirty = true;
+        }
+      });
+      if (dirty) saveVotes();
       if (statusPill) statusPill.textContent = "онлайн · 1 голос с IP";
       cards.forEach((card) => {
         const pid = card.dataset.pollId;
@@ -2053,13 +2061,6 @@
         const yes = Number(c.yes) || 0, no = Number(c.no) || 0, total = yes + no;
         const pctYes = total ? Math.round((yes / total) * 100) : 0;
         const pctNo = total ? (100 - pctYes) : 0;
-        if (mine[pid] && localVotes[pid] !== mine[pid]) {
-          localVotes[pid] = mine[pid];
-          localChanged = true;
-        } else if (total === 0 && localVotes[pid]) {
-          delete localVotes[pid];
-          localChanged = true;
-        }
         const voted = mine[pid] || localVotes[pid] || "";
 
         const statEl = card.querySelector(".poll-stat");
@@ -2088,7 +2089,6 @@
           btn.disabled = !!voted || !!busy[pid];
         });
       });
-      if (localChanged) saveLocalVotes();
     }
 
     function setOffline(reason) {
@@ -2126,7 +2126,7 @@
 
     async function castVote(card, choice, btn) {
       const pid = card.dataset.pollId;
-      if (busy[pid]) return;
+      if (busy[pid] || localVotes[pid]) return;
       busy[pid] = true;
       card.querySelectorAll("button[data-choice]").forEach((b) => { b.disabled = true; });
       btn.textContent = "Отправка…";
@@ -2139,10 +2139,6 @@
         if (r.status === 409 && r.data && r.data.polls) {
           loaded = true;
           busy[pid] = false;
-          if (!localVotes[pid]) {
-            localVotes[pid] = (r.data.my_votes && r.data.my_votes[pid]) || choice;
-            saveLocalVotes();
-          }
           render(r.data);
           showToast(pMsg("dup"), "Опросник");
           return;
@@ -2150,8 +2146,8 @@
         if (r.ok && r.data && r.data.polls) {
           loaded = true;
           busy[pid] = false;
-          localVotes[pid] = (r.data.my_votes && r.data.my_votes[pid]) || choice;
-          saveLocalVotes();
+          localVotes[pid] = choice;
+          saveVotes();
           render(r.data);
           showToast(pMsg("ok"), "Опросник");
           return;
